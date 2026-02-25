@@ -1,0 +1,3062 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latitude 50°N — Découvertes du Nord & au-delà</title>
+  <meta name="description" content="80+ lieux incontournables et pépites cachées du Nord, Belgique & Pays-Bas — un projet de Merveilles du Nord." />
+  <!-- React & Babel -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+  const { useState, useMemo, useEffect, useRef } = React;
+
+const PLACES = [
+  // ── NORD-PAS-DE-CALAIS ────────────────────────
+  {
+    id: 1,
+    name: "Musée La Piscine",
+    location: "Roubaix",
+    country: "France",
+    region: "Nord",
+    distance: 15,
+    lat: 50.69,
+    lng: 3.17,
+    category: "culture",
+    tags: ["art", "architecture", "insolite"],
+    ambiance: ["romantique", "culturel"],
+    who: ["couple", "solo", "amis"],
+    budget: "moyen",
+    duration: "2h-4h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Un musée d'art installé dans une piscine Art déco des années 1930. Le bassin de natation, entouré de statues et baigné de lumière, accueille désormais les œuvres. Un lieu absolument unique en Europe.",
+    why: "Architecture époustouflante, collection de Camille Claudel",
+    rating: 4.8,
+    price: "6-9€",
+    emoji: "🏊",
+  },
+  {
+    id: 2,
+    name: "Villa Cavrois",
+    location: "Croix",
+    country: "France",
+    region: "Nord",
+    distance: 20,
+    lat: 50.68,
+    lng: 3.19,
+    category: "culture",
+    tags: ["architecture", "modernisme", "jardins"],
+    ambiance: ["culturel", "romantique"],
+    who: ["couple", "solo", "amis"],
+    budget: "petit",
+    duration: "2h-3h",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Un 'château moderne' de 1932 signé Robert Mallet-Stevens, chef-d'œuvre de l'architecture moderniste. Lignes épurées, béton blanc, jardins géométriques — un ovni architectural au cœur du Nord.",
+    why: "Classé monument historique, visite guidée passionnante",
+    rating: 4.7,
+    price: "9-11€",
+    emoji: "🏛️",
+  },
+  {
+    id: 3,
+    name: "Centre Historique Minier de Lewarde",
+    location: "Lewarde, près de Douai",
+    country: "France",
+    region: "Nord",
+    distance: 30,
+    lat: 50.38,
+    lng: 3.17,
+    category: "culture",
+    tags: ["histoire", "mine", "patrimoine", "UNESCO"],
+    ambiance: ["culturel", "famille"],
+    who: ["famille", "couple", "amis"],
+    budget: "moyen",
+    duration: "3h-5h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Le plus grand musée minier de France, inscrit au patrimoine mondial de l'UNESCO. Descendez à 650m de profondeur (reconstitution), explorez les galeries reconstituées et comprenez l'épopée du bassin minier.",
+    why: "Expérience immersive unique, patrimoine UNESCO",
+    rating: 4.6,
+    price: "12-16€",
+    emoji: "⛏️",
+  },
+  {
+    id: 4,
+    name: "Village de Cassel",
+    location: "Cassel",
+    country: "France",
+    region: "Nord",
+    distance: 50,
+    lat: 50.8,
+    lng: 2.49,
+    category: "nature",
+    tags: ["panorama", "village", "moulin", "flandre"],
+    ambiance: ["romantique", "calme"],
+    who: ["couple", "famille", "solo"],
+    budget: "gratuit",
+    duration: "2h-4h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Perché sur sa colline à 176m d'altitude, Cassel offre un panorama sur les plaines flamandes allant jusqu'à la mer et l'Angleterre. Ses ruelles médiévales, son moulin Del Hann et ses géants légendaires en font une pépite.",
+    why: "Vue panoramique unique dans la plaine du Nord",
+    rating: 4.5,
+    price: "Gratuit",
+    emoji: "🌾",
+  },
+  {
+    id: 5,
+    name: "Marais Audomarois",
+    location: "Saint-Omer",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 65,
+    lat: 50.74,
+    lng: 2.25,
+    category: "nature",
+    tags: ["marais", "bateau", "nature", "UNESCO", "maraîchers"],
+    ambiance: ["calme", "nature"],
+    who: ["couple", "famille", "solo"],
+    budget: "moyen",
+    duration: "2h-4h",
+    hidden: false,
+    season: ["printemps", "été", "automne"],
+    description:
+      "700km de canaux dans un marais classé Réserve de Biosphère UNESCO. Embarquez sur une bacôve (bateau plat traditionnel) guidée par les maraîchers pour découvrir ce jardin flottant unique au monde où l'on cultive encore 50 légumes.",
+    why: "Seul marais maraîcher de cette importance encore en activité",
+    rating: 4.7,
+    price: "8-15€",
+    emoji: "🚣",
+  },
+  {
+    id: 6,
+    name: "Blockhaus d'Éperlecques",
+    location: "Éperlecques",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 60,
+    lat: 50.81,
+    lng: 2.22,
+    category: "culture",
+    tags: ["guerre", "secret", "insolite", "V2", "nazisme"],
+    ambiance: ["culturel", "insolite"],
+    who: ["famille", "amis", "couple"],
+    budget: "petit",
+    duration: "2h",
+    hidden: true,
+    season: ["all"],
+    description:
+      "La plus grande forteresse bétonnée de la Seconde Guerre mondiale, construite pour lancer des fusées V2 sur Londres. Un colossal blockhaus de 100.000m³ de béton caché dans une forêt — frissons garantis.",
+    why: "Site secret unique au monde, histoire fascinante",
+    rating: 4.4,
+    price: "8-10€",
+    emoji: "🔐",
+  },
+  {
+    id: 7,
+    name: "Batterie Todt & Canon K5",
+    location: "Audinghen",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 85,
+    lat: 50.87,
+    lng: 1.64,
+    category: "culture",
+    tags: ["guerre", "insolite", "Atlantique", "canon"],
+    ambiance: ["insolite", "culturel"],
+    who: ["famille", "amis"],
+    budget: "petit",
+    duration: "2h",
+    hidden: true,
+    season: ["all"],
+    description:
+      "L'unique canon ferroviaire K5 de 280mm exposé en extérieur dans le monde, au cœur d'un musée retraçant le Mur de l'Atlantique. Portée de 62km, capable d'atteindre l'Angleterre — un titan de métal sidérant.",
+    why: "Pièce unique au monde, vue sur la Manche",
+    rating: 4.3,
+    price: "6-8€",
+    emoji: "💣",
+  },
+  {
+    id: 8,
+    name: "Cap Blanc-Nez",
+    location: "Audinghen",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 88,
+    lat: 50.92,
+    lng: 1.71,
+    category: "nature",
+    tags: ["falaises", "mer", "randonnée", "panorama"],
+    ambiance: ["nature", "romantique"],
+    who: ["couple", "famille", "solo", "amis"],
+    budget: "gratuit",
+    duration: "1h-3h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Falaises de craie à 134m dominant le Pas-de-Calais. Par temps clair, les falaises blanches de Douvres se dessinent à l'horizon. Le sentier des douaniers offre une randonnée spectaculaire entre mer et ciel.",
+    why: "Point le plus proche de l'Angleterre, vues à couper le souffle",
+    rating: 4.8,
+    price: "Gratuit",
+    emoji: "🏔️",
+  },
+  {
+    id: 9,
+    name: "Cap Gris-Nez",
+    location: "Audinghen",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 85,
+    lat: 50.87,
+    lng: 1.58,
+    category: "nature",
+    tags: ["falaises", "phare", "mer", "phoques"],
+    ambiance: ["nature", "calme"],
+    who: ["couple", "famille", "solo"],
+    budget: "gratuit",
+    duration: "1h-3h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Le cap le plus avancé de France en mer du Nord. Ses falaises sauvages, son phare emblématique et la présence de phoques gris dans les eaux en font un spot naturel exceptionnel sur la Côte d'Opale.",
+    why: "Observation de phoques, couchers de soleil magiques",
+    rating: 4.7,
+    price: "Gratuit",
+    emoji: "🦭",
+  },
+  {
+    id: 10,
+    name: "Château d'Hardelot & Théâtre Élisabéthain",
+    location: "Condette",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 75,
+    lat: 50.66,
+    lng: 1.63,
+    category: "culture",
+    tags: ["château", "théâtre", "insolite", "Angleterre"],
+    ambiance: ["romantique", "culturel", "insolite"],
+    who: ["couple", "famille"],
+    budget: "petit",
+    duration: "2h-3h",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Un château médiéval aux jardins à l'anglaise irréels, habité par Victor Hugo, puis Napoléon III. Et surtout : l'unique théâtre élisabéthain de France, exact réplique du Globe de Shakespeare, niché dans les bois.",
+    why: "Seul théâtre élisabéthain en France, jardins enchanteurs",
+    rating: 4.5,
+    price: "7-10€",
+    emoji: "🎭",
+  },
+  {
+    id: 11,
+    name: "Wissant & Dunes de la Slack",
+    location: "Wissant",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 90,
+    lat: 50.88,
+    lng: 1.66,
+    category: "nature",
+    tags: ["plage", "dunes", "kitesurf", "vent"],
+    ambiance: ["nature", "aventure"],
+    who: ["amis", "couple", "famille"],
+    budget: "gratuit",
+    duration: "2h-journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Entre les deux caps, Wissant possède l'une des plus belles plages du Nord. Ses dunes préservées, la vue sur les deux caps depuis la plage et ses conditions de vent idéales pour le kitesurf en font un spot de nature brute.",
+    why: "Vue simultanée sur les deux caps depuis la plage",
+    rating: 4.6,
+    price: "Gratuit",
+    emoji: "🏄",
+  },
+  {
+    id: 12,
+    name: "Bergues & son Beffroi",
+    location: "Bergues",
+    country: "France",
+    region: "Nord",
+    distance: 55,
+    lat: 50.96,
+    lng: 2.43,
+    category: "culture",
+    tags: ["Bienvenue chez les Ch'tis", "beffroi", "canal", "cinéma"],
+    ambiance: ["festif", "culturel", "romantique"],
+    who: ["couple", "famille", "amis"],
+    budget: "petit",
+    duration: "2h-4h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La ville de Bienvenue chez les Ch'tis vous attend avec son beffroi à 62 cloches, ses remparts, ses canaux et son magnifique centre-ville flamand. Participez au Ch'ti Tour pour revivre le film !",
+    why: "Cadre flamand intact, carillon exceptionnel",
+    rating: 4.3,
+    price: "Gratuit (visite château ~6€)",
+    emoji: "🎬",
+  },
+  {
+    id: 13,
+    name: "Les Terrils Géants du Bassin Minier",
+    location: "Loos-en-Gohelle",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 25,
+    lat: 50.45,
+    lng: 2.8,
+    category: "nature",
+    tags: ["terrils", "randonnée", "panorama", "UNESCO", "insolite"],
+    ambiance: ["aventure", "insolite", "nature"],
+    who: ["famille", "amis", "solo", "couple"],
+    budget: "gratuit",
+    duration: "1h30-3h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Les deux terrils jumeaux 11/19 culminent à 186m — les plus hauts d'Europe. Montez les 389 marches aménagées pour découvrir un panorama exceptionnel sur le bassin minier et l'Artois, classé UNESCO.",
+    why: "Plus hauts terrils d'Europe, panorama à 360°",
+    rating: 4.5,
+    price: "Gratuit",
+    emoji: "⛰️",
+  },
+  {
+    id: 14,
+    name: "Parc Mosaïc",
+    location: "Houplines",
+    country: "France",
+    region: "Nord",
+    distance: 20,
+    lat: 50.7,
+    lng: 2.98,
+    category: "nature",
+    tags: ["jardins", "art", "nature", "famille"],
+    ambiance: ["famille", "nature", "calme"],
+    who: ["famille", "couple"],
+    budget: "moyen",
+    duration: "3h-journée",
+    hidden: false,
+    season: ["printemps", "été"],
+    description:
+      "Un jardin international de 25 hectares où 10 jardins du monde s'entremêlent : Japon, Méditerranée, Amérique du Sud, Afrique... Des installations artistiques géantes parsèment ce voyage végétal unique.",
+    why: "10 univers jardinés en un seul lieu",
+    rating: 4.4,
+    price: "12-16€",
+    emoji: "🌸",
+  },
+  {
+    id: 15,
+    name: "Nausicaá",
+    location: "Boulogne-sur-Mer",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 72,
+    lat: 50.72,
+    lng: 1.62,
+    category: "nature",
+    tags: ["aquarium", "mer", "famille", "requins"],
+    ambiance: ["famille", "aventure"],
+    who: ["famille", "couple", "amis"],
+    budget: "confort",
+    duration: "3h-5h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Le plus grand aquarium d'Europe avec 60.000 animaux marins dans 4.500m² de bassins. Nagez avec les requins-baleines (en immersion virtuelle), traversez la passerelle sous-marine — une expérience aquatique totale.",
+    why: "Plus grand aquarium d'Europe, spectacles quotidiens",
+    rating: 4.5,
+    price: "20-26€",
+    emoji: "🦈",
+  },
+  {
+    id: 16,
+    name: "Le Touquet-Paris-Plage",
+    location: "Le Touquet",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 85,
+    lat: 50.52,
+    lng: 1.59,
+    category: "gastronomie",
+    tags: ["plage", "luxe", "forêt", "casino", "vélo"],
+    ambiance: ["romantique", "festif"],
+    who: ["couple", "amis", "famille"],
+    budget: "confort",
+    duration: "journée-weekend",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La Côte d'Azur du Nord ! Villas 1900 cachées dans les pins, plages de sable immenses, promenades de luxe. La forêt de pins permet de se perdre à vélo tandis que la plage s'étend à l'infini.",
+    why: "Alliance unique forêt-mer, ambiance station chic",
+    rating: 4.6,
+    price: "Variable",
+    emoji: "🌊",
+  },
+  {
+    id: 17,
+    name: "Forêt de Nieppe",
+    location: "Haverskerque",
+    country: "France",
+    region: "Nord",
+    distance: 40,
+    lat: 50.69,
+    lng: 2.64,
+    category: "nature",
+    tags: ["forêt", "randonnée", "calme", "cerf"],
+    ambiance: ["calme", "nature"],
+    who: ["solo", "couple", "famille"],
+    budget: "gratuit",
+    duration: "2h-4h",
+    hidden: true,
+    season: ["automne", "printemps"],
+    description:
+      "L'une des plus grandes forêts domaniales du Nord, quasi-secrète. Ses chênes centenaires, ses mares forestières et sa faune sauvage (cerfs, renards, pics noirs) en font un havre de paix oublié à quelques km de Lille.",
+    why: "Forêt préservée méconnue, observation de faune",
+    rating: 4.3,
+    price: "Gratuit",
+    emoji: "🌲",
+  },
+  {
+    id: 18,
+    name: "Citadelle d'Arras & Boves",
+    location: "Arras",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 50,
+    lat: 50.29,
+    lng: 2.77,
+    category: "culture",
+    tags: ["souterrain", "guerre", "tunnels", "Vauban"],
+    ambiance: ["insolite", "culturel"],
+    who: ["famille", "amis", "couple"],
+    budget: "petit",
+    duration: "2h-3h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Sous les Grand'Place et Petite Place d'Arras, un labyrinthe de 22km de boves (caves souterraines) se cache. Les tunnels de la Première Guerre mondiale où 24.000 soldats se cachaient avant l'offensive — une visite saisissante.",
+    why: "Tunnels de WWI uniques, Grand'Place magnifique",
+    rating: 4.6,
+    price: "10-12€",
+    emoji: "🕳️",
+  },
+  {
+    id: 19,
+    name: "Mémorial de Notre-Dame de Lorette",
+    location: "Ablain-Saint-Nazaire",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 28,
+    lat: 50.41,
+    lng: 2.72,
+    category: "culture",
+    tags: ["mémorial", "guerre", "anneau", "émotion"],
+    ambiance: ["calme", "culturel"],
+    who: ["famille", "couple", "solo"],
+    budget: "gratuit",
+    duration: "1h-2h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "L'Anneau de la Mémoire — un anneau doré de 328m portant les 580.000 noms de soldats de toutes nationalités tombés dans le Nord-Pas-de-Calais. Un monument émotionnel d'une poésie bouleversante.",
+    why: "580.000 noms, monument d'une émotion rare",
+    rating: 4.8,
+    price: "Gratuit",
+    emoji: "🕊️",
+  },
+  {
+    id: 20,
+    name: "Grottes de Naours",
+    location: "Naours",
+    country: "France",
+    region: "Somme",
+    distance: 80,
+    lat: 50.04,
+    lng: 2.29,
+    category: "culture",
+    tags: ["grottes", "souterrain", "insolite", "village"],
+    ambiance: ["insolite", "aventure"],
+    who: ["famille", "amis", "couple"],
+    budget: "moyen",
+    duration: "1h30",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Un village souterrain secret creusé au Moyen-Âge pour abriter les habitants lors des invasions. 28 rues, 300 chambres, 2000 personnes pouvaient s'y cacher à 33m de profondeur. Un monde parallèle sous les champs picards.",
+    why: "Village souterrain médiéval unique au monde",
+    rating: 4.4,
+    price: "9-12€",
+    emoji: "🪨",
+  },
+  // ── SOMME / PICARDIE ──────────────────────────
+  {
+    id: 21,
+    name: "Baie de Somme",
+    location: "Saint-Valery-sur-Somme",
+    country: "France",
+    region: "Somme",
+    distance: 100,
+    lat: 50.18,
+    lng: 1.63,
+    category: "nature",
+    tags: ["phoques", "oiseaux", "marée", "train vapeur"],
+    ambiance: ["nature", "calme", "romantique"],
+    who: ["couple", "famille", "solo"],
+    budget: "petit",
+    duration: "journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La baie aux 300.000 oiseaux migrateurs, aux colonies de phoques qui paressent sur les bancs de sable, aux couchers de soleil incandescents sur les herbus. Le train à vapeur qui la longe en fait un voyage hors du temps.",
+    why: "Phoques, oiseau migrateurs, paysage lunaire unique",
+    rating: 4.9,
+    price: "Gratuit (train ~12€)",
+    emoji: "🦩",
+  },
+  {
+    id: 22,
+    name: "Hortillonnages d'Amiens",
+    location: "Amiens",
+    country: "France",
+    region: "Somme",
+    distance: 115,
+    lat: 49.9,
+    lng: 2.3,
+    category: "nature",
+    tags: ["jardins flottants", "bateau", "insolite", "nature"],
+    ambiance: ["romantique", "calme", "insolite"],
+    who: ["couple", "solo", "famille"],
+    budget: "petit",
+    duration: "1h30-2h",
+    hidden: true,
+    season: ["printemps", "été", "automne"],
+    description:
+      "300 hectares de jardins flottants maraîchers traversés par 55km de rieux (petits canaux) en plein cœur d'Amiens. Depuis un barque à fond plat, une Venise verte et secrète se révèle entre les îles cultivées depuis le Moyen-Âge.",
+    why: "Venise verte médiévale, unique en France",
+    rating: 4.6,
+    price: "7-10€",
+    emoji: "🌿",
+  },
+  {
+    id: 23,
+    name: "Abbaye de Valloires",
+    location: "Argoules",
+    country: "France",
+    region: "Somme",
+    distance: 90,
+    lat: 50.32,
+    lng: 1.79,
+    category: "nature",
+    tags: ["abbaye", "jardins", "baroque", "roses"],
+    ambiance: ["romantique", "calme", "culturel"],
+    who: ["couple", "famille"],
+    budget: "moyen",
+    duration: "2h-3h",
+    hidden: true,
+    season: ["printemps", "été"],
+    description:
+      "L'abbaye cistercienne la plus remarquable de Picardie, avec ses jardins biologiques de 5 hectares aux 5.000 variétés de plantes. Au printemps, la roseraie explose en 5.000 roses anciennes — un tableau vivant.",
+    why: "Plus beau jardin de Picardie, architecture baroque intacte",
+    rating: 4.5,
+    price: "8-12€",
+    emoji: "🌹",
+  },
+  {
+    id: 24,
+    name: "Cathédrale d'Amiens",
+    location: "Amiens",
+    country: "France",
+    region: "Somme",
+    distance: 115,
+    lat: 49.9,
+    lng: 2.3,
+    category: "culture",
+    tags: ["gothique", "UNESCO", "lumières", "géant"],
+    ambiance: ["culturel", "romantique"],
+    who: ["couple", "famille", "solo"],
+    budget: "gratuit",
+    duration: "1h-2h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La plus grande cathédrale gothique de France et l'une des premières inscrites à l'UNESCO. La nuit, le spectacle de lumières sur la façade (été et hiver) la restitue dans ses couleurs médiévales originales — magie totale.",
+    why: "Plus grande cathédrale gothique de France, spectacle de lumières",
+    rating: 4.8,
+    price: "Gratuit",
+    emoji: "⛪",
+  },
+  {
+    id: 25,
+    name: "Caverne du Dragon — Chemin des Dames",
+    location: "Oulches-la-Vallée-Foulon",
+    country: "France",
+    region: "Aisne",
+    distance: 150,
+    lat: 49.43,
+    lng: 3.67,
+    category: "culture",
+    tags: ["guerre", "caverne", "insolite", "souterrain"],
+    ambiance: ["insolite", "culturel"],
+    who: ["famille", "amis", "couple"],
+    budget: "petit",
+    duration: "1h30",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Une carrière souterraine transformée en forteresse par les Allemands lors de la Première Guerre mondiale. Français et Allemands se retrouvaient séparés par quelques mètres de roche — l'absurdité de la guerre à l'état brut.",
+    why: "Histoire de WWI dans les entrailles de la terre",
+    rating: 4.5,
+    price: "7-9€",
+    emoji: "🐉",
+  },
+  {
+    id: 26,
+    name: "Château de Pierrefonds",
+    location: "Pierrefonds",
+    country: "France",
+    region: "Oise",
+    distance: 155,
+    lat: 49.35,
+    lng: 2.98,
+    category: "culture",
+    tags: ["château", "médiéval", "Viollet-le-Duc", "Game of Thrones"],
+    ambiance: ["romantique", "culturel", "aventure"],
+    who: ["famille", "couple", "amis"],
+    budget: "petit",
+    duration: "2h-3h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Le château médiéval le mieux préservé de France, restauré par Viollet-le-Duc. Ses tours, ses douves et ses remparts le rendent méconnaissable comme château réel — décor de Merlin, lieu de tournages. Une forteresse de conte.",
+    why: "Le plus beau château médiéval de France, forêt de Compiègne autour",
+    rating: 4.7,
+    price: "9-11€",
+    emoji: "🏰",
+  },
+  {
+    id: 27,
+    name: "Forêt et Château de Compiègne",
+    location: "Compiègne",
+    country: "France",
+    region: "Oise",
+    distance: 155,
+    lat: 49.42,
+    lng: 2.83,
+    category: "nature",
+    tags: ["forêt", "château", "randonnée", "Napoléon"],
+    ambiance: ["nature", "culturel"],
+    who: ["famille", "couple", "solo"],
+    budget: "petit",
+    duration: "journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "14.500 hectares de forêt royale où chênes, hêtres et étangs s'entrelacent. Le château impérial de Napoléon III et la Clairière de l'Armistice (1918) ajoutent une dimension historique intime à cette nature majestueuse.",
+    why: "Clairière de l'Armistice, forêt royale gigantesque",
+    rating: 4.6,
+    price: "Gratuit (forêt), 7-9€ château",
+    emoji: "🌳",
+  },
+  {
+    id: 28,
+    name: "Château de Chantilly",
+    location: "Chantilly",
+    country: "France",
+    region: "Oise",
+    distance: 190,
+    lat: 49.19,
+    lng: 2.48,
+    category: "culture",
+    tags: ["château", "musée", "cheval", "crème chantilly"],
+    ambiance: ["romantique", "culturel"],
+    who: ["couple", "famille"],
+    budget: "moyen",
+    duration: "3h-journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Un château Renaissance sur son lac comme une carte postale vivante. Le musée Condé, deuxième collection de peintures de France, ses jardins Le Nôtre, et l'hippodrome — c'est à Chantilly qu'ont été inventées la crème et la dentelle.",
+    why: "2e collection de peintures anciennes de France, jardins Le Nôtre",
+    rating: 4.7,
+    price: "16-18€",
+    emoji: "🐴",
+  },
+  {
+    id: 29,
+    name: "Laon — Cité Médiévale",
+    location: "Laon",
+    country: "France",
+    region: "Aisne",
+    distance: 145,
+    lat: 49.56,
+    lng: 3.62,
+    category: "culture",
+    tags: ["médiéval", "cathédrale", "remparts", "panorama"],
+    ambiance: ["romantique", "culturel"],
+    who: ["couple", "famille", "solo"],
+    budget: "gratuit",
+    duration: "3h-journée",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Une ville médiévale juchée sur une colline telle une acropole française. Ses remparts, sa cathédrale gothique aux tours à bœufs, et ses ruelles préservées font de Laon l'une des villes médiévales les plus intactes et méconnues du Nord.",
+    why: "Ville médiévale la plus intacte de la région, vue à 360°",
+    rating: 4.5,
+    price: "Gratuit",
+    emoji: "🏙️",
+  },
+  // ── BELGIQUE — FLANDRE ──────────────────────
+  {
+    id: 30,
+    name: "Hallerbos — Forêt des Jacinthes",
+    location: "Halle",
+    country: "Belgique",
+    region: "Flandre",
+    distance: 100,
+    lat: 50.73,
+    lng: 4.27,
+    category: "nature",
+    tags: ["forêt", "jacinthes", "printemps", "féérique"],
+    ambiance: ["romantique", "nature", "calme"],
+    who: ["couple", "famille", "solo"],
+    budget: "gratuit",
+    duration: "1h30-3h",
+    hidden: false,
+    season: ["printemps"],
+    description:
+      "Chaque printemps (mi-avril à mi-mai), 555 hectares de hêtraie se couvrent d'un tapis violet magique de jacinthes sauvages. Le Hallerbos est surnommé 'la forêt enchantée' — une expérience visuelle hors du monde.",
+    why: "Phénomène naturel unique, tapis de jacinthes bleu-violet",
+    rating: 4.9,
+    price: "Gratuit",
+    emoji: "💜",
+  },
+  {
+    id: 31,
+    name: "Bruges — La Venise du Nord",
+    location: "Bruges",
+    country: "Belgique",
+    region: "Flandre",
+    distance: 115,
+    lat: 51.21,
+    lng: 3.22,
+    category: "culture",
+    tags: ["canaux", "médiéval", "chocolat", "bière"],
+    ambiance: ["romantique", "festif", "culturel"],
+    who: ["couple", "amis", "famille"],
+    budget: "moyen",
+    duration: "journée-weekend",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La ville médiévale flamande la mieux préservée au monde, ses canaux reflètent des façades à pignons XVe siècle. Balade en barque, bières trappistes au bord de l'eau, friterie, musées de la dentelle — une bulle hors du temps.",
+    why: "Centre médiéval classé UNESCO, canaux romantiques",
+    rating: 4.8,
+    price: "Variable",
+    emoji: "⚓",
+  },
+  {
+    id: 32,
+    name: "Gand — La Lumière du Moyen-Âge",
+    location: "Gand",
+    country: "Belgique",
+    region: "Flandre",
+    distance: 95,
+    lat: 51.05,
+    lng: 3.72,
+    category: "culture",
+    tags: ["médiéval", "canal", "street art", "château"],
+    ambiance: ["festif", "culturel", "romantique"],
+    who: ["amis", "couple", "solo"],
+    budget: "moyen",
+    duration: "journée-weekend",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Trois châteaux médiévaux, un Graslei illuminé le soir, et une scène street art vivace en font la ville flamande la plus secrètement impressionnante. Moins touristique que Bruges, plus vraie, plus festive — un coup de cœur absolu.",
+    why: "Moins connue que Bruges, plus authentique et vivante",
+    rating: 4.8,
+    price: "Variable",
+    emoji: "🏯",
+  },
+  {
+    id: 33,
+    name: "Église Transparente Reading Between the Lines",
+    location: "Borgloon",
+    country: "Belgique",
+    region: "Limbourg",
+    distance: 165,
+    lat: 50.8,
+    lng: 5.35,
+    category: "culture",
+    tags: ["art", "architecture", "insolite", "transparente"],
+    ambiance: ["insolite", "romantique"],
+    who: ["couple", "amis", "solo"],
+    budget: "gratuit",
+    duration: "30min-1h",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Une église fantomatique construite en 100 couches d'acier Corten perforées qui rendent l'édifice semi-transparent. Selon l'angle et la lumière, elle apparaît ou disparaît dans le paysage — une installation artistique monumentale hallucinante.",
+    why: "L'une des œuvres d'art contemporain les plus photographiées au monde",
+    rating: 4.7,
+    price: "Gratuit",
+    emoji: "👻",
+  },
+  {
+    id: 34,
+    name: "Vlaeykensgang — Ruelle Secrète d'Anvers",
+    location: "Anvers",
+    country: "Belgique",
+    region: "Flandre",
+    distance: 145,
+    lat: 51.22,
+    lng: 4.4,
+    category: "culture",
+    tags: ["secret", "ruelle", "médiéval", "insolite"],
+    ambiance: ["insolite", "romantique", "calme"],
+    who: ["couple", "solo", "amis"],
+    budget: "gratuit",
+    duration: "30min",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Un passage médiéval de 1561 caché derrière une porte banale au n°16 Oude Koornmarkt. Une fois à l'intérieur, le temps s'arrête : pavés du XVIe, maisonnettes, puits central, silence absolu en plein cœur d'Anvers.",
+    why: "Passage médiéval caché, seul survivant du XVIe siècle",
+    rating: 4.6,
+    price: "Gratuit",
+    emoji: "🔑",
+  },
+  {
+    id: 35,
+    name: "Tour Zimmer — Horloge Astronomique",
+    location: "Lierre",
+    country: "Belgique",
+    region: "Flandre",
+    distance: 145,
+    lat: 51.13,
+    lng: 4.57,
+    category: "culture",
+    tags: ["horloge", "astronomie", "tour", "insolite"],
+    ambiance: ["insolite", "culturel"],
+    who: ["famille", "amis", "solo"],
+    budget: "petit",
+    duration: "1h",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Une tour médiévale du XVe siècle où l'horloger-astronome Louis Zimmer installa en 1930 une horloge à 93 cadrans affichant tout : phase de lune, marées, zodiaque, ères géologiques… Un chef-d'œuvre mécanique steampunk.",
+    why: "93 cadrans astronomiques, curiosité horlogère unique",
+    rating: 4.4,
+    price: "4-6€",
+    emoji: "🕰️",
+  },
+  {
+    id: 36,
+    name: "De Panne — Dunes du Westhoek",
+    location: "De Panne",
+    country: "Belgique",
+    region: "Flandre",
+    distance: 80,
+    lat: 51.07,
+    lng: 2.59,
+    category: "nature",
+    tags: ["dunes", "nature", "mer", "randonnée", "sauvage"],
+    ambiance: ["nature", "calme", "aventure"],
+    who: ["famille", "couple", "solo"],
+    budget: "gratuit",
+    duration: "2h-4h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La plus grande réserve naturelle dunaire de Belgique avec ses dunes hautes de 20m restées sauvages depuis des siècles. Une nature brute entre Flandre et mer, avec des lapins, renards et une biodiversité préservée.",
+    why: "Dunes sauvages préservées, nature brute rare en Belgique",
+    rating: 4.6,
+    price: "Gratuit",
+    emoji: "🏜️",
+  },
+  {
+    id: 37,
+    name: "Béguinage de Bruges",
+    location: "Bruges",
+    country: "Belgique",
+    region: "Flandre",
+    distance: 115,
+    lat: 51.2,
+    lng: 3.22,
+    category: "culture",
+    tags: ["béguinage", "UNESCO", "calme", "histoire", "couvent"],
+    ambiance: ["calme", "romantique"],
+    who: ["couple", "solo"],
+    budget: "gratuit",
+    duration: "45min",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Derrière une porte discrète, un village médiéval de béguines — femmes religieuses laïques — vit au ralenti depuis le XIIIe siècle. Maisons blanches, jardin vert, silence... Un sanctuaire hors du temps classé UNESCO.",
+    why: "Havre de paix caché au cœur de Bruges",
+    rating: 4.6,
+    price: "Gratuit",
+    emoji: "🕊️",
+  },
+  {
+    id: 38,
+    name: "Muide & Port de Gand",
+    location: "Gand",
+    country: "Belgique",
+    region: "Flandre",
+    distance: 95,
+    lat: 51.06,
+    lng: 3.73,
+    category: "gastronomie",
+    tags: ["port", "streetfood", "bières", "authentique"],
+    ambiance: ["festif", "calme"],
+    who: ["amis", "couple"],
+    budget: "moyen",
+    duration: "2h-4h",
+    hidden: true,
+    season: ["printemps", "été"],
+    description:
+      "Le quartier du port ancien de Gand, loin des circuits touristiques, avec ses estaminets, ses marchés aux puces du dimanche, ses brasseries artisanales — l'âme authentique de la ville flamande loin des foules.",
+    why: "Ambiance authentique, bières artisanales, loin des touristes",
+    rating: 4.4,
+    price: "Variable",
+    emoji: "🍺",
+  },
+  // ── BELGIQUE — WALLONIE ──────────────────────
+  {
+    id: 39,
+    name: "Dinant & la Citadelle",
+    location: "Dinant",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 200,
+    lat: 50.26,
+    lng: 4.91,
+    category: "nature",
+    tags: ["citadelle", "Meuse", "saxophone", "falaises"],
+    ambiance: ["romantique", "aventure", "culturel"],
+    who: ["couple", "famille", "amis"],
+    budget: "moyen",
+    duration: "3h-journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La ville natale du saxophone (Adolphe Sax y naquit en 1814), accrochée sous ses falaises de calcaire. La citadelle surplombe la Meuse de 100m — une vue saisissante. Les 408 saxophones peints ornant les ponts créent une ville-musée en plein air.",
+    why: "Paysage meusien spectaculaire, ville du saxophone",
+    rating: 4.5,
+    price: "8-12€",
+    emoji: "🎷",
+  },
+  {
+    id: 40,
+    name: "Grottes de Han-sur-Lesse",
+    location: "Han-sur-Lesse",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 220,
+    lat: 50.13,
+    lng: 5.19,
+    category: "nature",
+    tags: ["grottes", "stalactites", "rivière souterraine", "nature"],
+    ambiance: ["aventure", "famille", "insolite"],
+    who: ["famille", "amis", "couple"],
+    budget: "moyen",
+    duration: "2h-3h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Les plus belles grottes de Belgique, traversées par la rivière Lesse sur 800m souterrains. Salles titanesques ornées de stalactites géantes, lac souterrain illuminé, et une sortie… en bateau sur la rivière. Féérique.",
+    why: "Rivière souterraine, sortie en bateau, stalactites géantes",
+    rating: 4.7,
+    price: "14-18€",
+    emoji: "🌊",
+  },
+  {
+    id: 41,
+    name: "Durbuy — La Plus Petite Ville du Monde",
+    location: "Durbuy",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 230,
+    lat: 50.35,
+    lng: 5.46,
+    category: "gastronomie",
+    tags: ["village", "médiéval", "gastronomie", "Ourthe", "insolite"],
+    ambiance: ["romantique", "festif", "calme"],
+    who: ["couple", "famille", "amis"],
+    budget: "moyen",
+    duration: "journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Officiellement la plus petite ville du monde avec ses droits de cité depuis 1331. Ses ruelles pavées médiévales surplombant l'Ourthe, ses restaurants gastronomiques cachés, son marché aux topiaires géants — un bijou ardennais.",
+    why: "Plus petite ville du monde, gastronomie ardennaise",
+    rating: 4.5,
+    price: "Variable",
+    emoji: "🏡",
+  },
+  {
+    id: 42,
+    name: "Cascade de Coo",
+    location: "Stavelot",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 255,
+    lat: 50.4,
+    lng: 5.89,
+    category: "nature",
+    tags: ["cascade", "Ardennes", "nature", "tourisme"],
+    ambiance: ["nature", "famille", "aventure"],
+    who: ["famille", "couple", "amis"],
+    budget: "gratuit",
+    duration: "1h-3h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La plus grande cascade naturelle de Belgique, créée artificiellement au XVIIIe siècle quand des moines détournèrent l'Amblève. La chute de 15m au cœur des Ardennes valonnes constitue un décor naturel spectaculaire.",
+    why: "Plus grande cascade de Belgique, panorama ardennais",
+    rating: 4.3,
+    price: "Gratuit",
+    emoji: "💦",
+  },
+  {
+    id: 43,
+    name: "Cascade du Bayehon",
+    location: "Waimes (Hautes-Fagnes)",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 265,
+    lat: 50.47,
+    lng: 6.14,
+    category: "nature",
+    tags: ["cascade", "cachée", "randonnée", "Fagnes", "secret"],
+    ambiance: ["nature", "calme", "romantique"],
+    who: ["couple", "solo", "amis"],
+    budget: "gratuit",
+    duration: "1h30",
+    hidden: true,
+    season: ["printemps", "été", "automne"],
+    description:
+      "La deuxième plus haute cascade de Belgique, accessible par un sentier forestier secret à travers les tourbières des Hautes-Fagnes. 9m de chute entre mousses et rochers — un coin reculé d'une beauté brute et silencieuse.",
+    why: "Cascade cachée, accès par sentier secret dans la tourbière",
+    rating: 4.5,
+    price: "Gratuit",
+    emoji: "🌊",
+  },
+  {
+    id: 44,
+    name: "Abbaye d'Orval",
+    location: "Florenville",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 260,
+    lat: 49.64,
+    lng: 5.37,
+    category: "gastronomie",
+    tags: ["abbaye", "bière trappiste", "ruines", "fromage"],
+    ambiance: ["calme", "culturel"],
+    who: ["couple", "solo", "famille"],
+    budget: "petit",
+    duration: "2h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Les ruines d'une abbaye cistercienne du XIIe siècle nichées dans un vallon forestier ardennais. Les moines trappistes qui y vivent brassent l'une des 12 bières trappistes au monde et fabriquent un fromage réputé.",
+    why: "Bière trappiste unique, ruines médiévales envoûtantes",
+    rating: 4.5,
+    price: "5-7€",
+    emoji: "🍺",
+  },
+  {
+    id: 45,
+    name: "Château de Bouillon",
+    location: "Bouillon",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 245,
+    lat: 49.79,
+    lng: 5.07,
+    category: "culture",
+    tags: ["château", "médiéval", "Godefroy de Bouillon", "Semois"],
+    ambiance: ["aventure", "culturel", "romantique"],
+    who: ["famille", "couple", "amis"],
+    budget: "moyen",
+    duration: "2h-3h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "L'un des châteaux forts médiévaux les mieux préservés d'Europe, perché sur un rocher en boucle de la Semois. Godefroy de Bouillon y naquit avant de conduire la 1re croisade. Vue vertigineuse sur le méandre de la Semois.",
+    why: "Château croisé intact, panorama sur la Semois",
+    rating: 4.6,
+    price: "9-12€",
+    emoji: "⚔️",
+  },
+  {
+    id: 46,
+    name: "Hautes-Fagnes & Tourbières",
+    location: "Eupen",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 255,
+    lat: 50.48,
+    lng: 6.02,
+    category: "nature",
+    tags: ["tourbière", "randonnée", "nature sauvage", "brume", "calme"],
+    ambiance: ["nature", "calme"],
+    who: ["solo", "couple", "amis"],
+    budget: "gratuit",
+    duration: "2h-journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Le plus haut plateau de Belgique (694m) avec ses tourbières millénaires, ses brumes matinales mystérieuses, ses pontons de bois au-dessus des marais. Un écosystème archaïque et grandiose entre Ardennes et Eifel allemande.",
+    why: "Paysage de tourbières unique, ambiance nordique sauvage",
+    rating: 4.7,
+    price: "Gratuit",
+    emoji: "🌫️",
+  },
+  {
+    id: 47,
+    name: "Château de Beloeil",
+    location: "Beloeil",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 75,
+    lat: 50.55,
+    lng: 3.73,
+    category: "culture",
+    tags: ["château", "jardins", "Versailles belge", "noblesse"],
+    ambiance: ["romantique", "culturel"],
+    who: ["couple", "famille"],
+    budget: "moyen",
+    duration: "2h-3h",
+    hidden: true,
+    season: ["printemps", "été"],
+    description:
+      "Surnommé le 'Versailles belge', le château des princes de Ligne domine un parc de 25 hectares aux canaux parfaitement rectilignes. Sa bibliothèque de 20.000 volumes et ses collections d'art en font un trésor méconnu à 1h de Lille.",
+    why: "Versailles belge méconnu, jardins à la française grandioses",
+    rating: 4.4,
+    price: "10-13€",
+    emoji: "🏰",
+  },
+  {
+    id: 48,
+    name: "Namur & la Citadelle",
+    location: "Namur",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 195,
+    lat: 50.46,
+    lng: 4.87,
+    category: "culture",
+    tags: ["citadelle", "Meuse", "Sambre", "panorama"],
+    ambiance: ["aventure", "culturel", "romantique"],
+    who: ["couple", "famille", "amis"],
+    budget: "petit",
+    duration: "journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La citadelle de Namur, perchée sur l'éperon rocheux à la confluence de la Meuse et de la Sambre, offre un panorama saisissant. La téléphérique, les caves millénaires et les musées du Trésor font de cette ville belge une escale incontournable.",
+    why: "Confluence de deux rivières vue d'en haut, citadelle imposante",
+    rating: 4.4,
+    price: "6-10€",
+    emoji: "🏔️",
+  },
+  {
+    id: 49,
+    name: "Abbaye de Maredsous",
+    location: "Denée",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 205,
+    lat: 50.32,
+    lng: 4.8,
+    category: "gastronomie",
+    tags: ["abbaye", "bière", "fromage", "nature", "calme"],
+    ambiance: ["calme", "romantique"],
+    who: ["couple", "solo", "famille"],
+    budget: "petit",
+    duration: "2h",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Une abbaye néo-gothique monumentale posée dans un vallon verdoyant. Les moines brassent la célèbre bière Maredsous et fabriquent le fromage éponyme. La boulangerie artisanale et la terrasse sur le cloître ajoutent une dimension saveur unique.",
+    why: "Bière et fromage artisanaux, abbaye monumentale dans les bois",
+    rating: 4.4,
+    price: "Gratuit (produits ~10€)",
+    emoji: "🧀",
+  },
+  {
+    id: 50,
+    name: "Rochefort & ses Caves",
+    location: "Rochefort",
+    country: "Belgique",
+    region: "Wallonie",
+    distance: 220,
+    lat: 50.16,
+    lng: 5.22,
+    category: "nature",
+    tags: ["grotte", "stalactites", "bière trappiste", "nature"],
+    ambiance: ["aventure", "famille"],
+    who: ["famille", "amis", "couple"],
+    budget: "moyen",
+    duration: "2h-3h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Le Domaine des Grottes de Han à proximité, mais Rochefort offre aussi ses propres caves moins connues et l'abbaye trappiste Saint-Remy qui brasse les trois bières Rochefort, parmi les meilleures bières du monde.",
+    why: "Bières trappistes classées meilleures du monde",
+    rating: 4.4,
+    price: "12-16€",
+    emoji: "🍻",
+  },
+  // ── BRUXELLES ─────────────────────────────────
+  {
+    id: 51,
+    name: "Musée des Égouts de Bruxelles",
+    location: "Bruxelles",
+    country: "Belgique",
+    region: "Bruxelles",
+    distance: 130,
+    lat: 50.84,
+    lng: 4.36,
+    category: "culture",
+    tags: ["égouts", "insolite", "souterrain", "historique"],
+    ambiance: ["insolite", "aventure"],
+    who: ["amis", "solo"],
+    budget: "petit",
+    duration: "1h30",
+    hidden: true,
+    season: ["all"],
+    description:
+      "1900km de galeries souterraines retracées dans un musée unique. Les rumeurs sur ce qui circule dans ces tunnels, les histoires des flotteurs, des corps et des trésors perdus — une visite aussi fascinante que décalée.",
+    why: "Entrailles secrètes de Bruxelles, visites guidées fascinantes",
+    rating: 4.2,
+    price: "5-8€",
+    emoji: "💧",
+  },
+  {
+    id: 52,
+    name: "Rue du Marché au Charbon & Bars secrets",
+    location: "Bruxelles",
+    country: "Belgique",
+    region: "Bruxelles",
+    distance: 130,
+    lat: 50.84,
+    lng: 4.35,
+    category: "gastronomie",
+    tags: ["bars", "nuit", "cocktails", "ambiance"],
+    ambiance: ["festif"],
+    who: ["amis", "couple"],
+    budget: "moyen",
+    duration: "soirée",
+    hidden: true,
+    season: ["all"],
+    description:
+      "La rue la plus festive de Bruxelles, avec ses bars à bière artisanale, ses speakeasies cachés et l'ambiance électrique du centre-ville. Des caves transformées en bars, des passages secrets — une vie nocturne unique.",
+    why: "Meilleure bière du monde accessible, ambiance unique",
+    rating: 4.5,
+    price: "20-40€",
+    emoji: "🍻",
+  },
+  // ── CÔTE BELGE ────────────────────────────────
+  {
+    id: 53,
+    name: "Knokke-Heist & Réserve du Zwin",
+    location: "Knokke",
+    country: "Belgique",
+    region: "Flandre",
+    distance: 120,
+    lat: 51.35,
+    lng: 3.3,
+    category: "nature",
+    tags: ["oiseaux", "réserve", "mer du Nord", "galeries d'art"],
+    ambiance: ["nature", "calme"],
+    who: ["couple", "famille", "solo"],
+    budget: "moyen",
+    duration: "journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La station balnéaire la plus élégante de Belgique, avec son parc naturel du Zwin aux 300 espèces d'oiseaux et ses galeries d'art internationales. Le contraste entre nature sauvage et luxe flamand est saisissant.",
+    why: "Réserve ornithologique + galeries d'art, station chic",
+    rating: 4.5,
+    price: "Variable",
+    emoji: "🦢",
+  },
+  // ── SUPPLÉMENTS NORD FRANCE ───────────────────
+  {
+    id: 54,
+    name: "Wimereux — Villégiature Balnéaire",
+    location: "Wimereux",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 75,
+    lat: 50.77,
+    lng: 1.61,
+    category: "gastronomie",
+    tags: ["balnéaire", "Art déco", "gastronomie", "pêche"],
+    ambiance: ["romantique", "calme"],
+    who: ["couple", "famille"],
+    budget: "moyen",
+    duration: "journée",
+    hidden: true,
+    season: ["all"],
+    description:
+      "La station balnéaire Art déco la plus élégante du Pas-de-Calais, avec ses villas 1900 aux façades colorées, sa digue en planches et ses restaurants de poissons frais. Moins connue que Le Touquet, plus authentique et plus belle.",
+    why: "Villas Art déco, poissons du jour, ambiance d'antan",
+    rating: 4.4,
+    price: "Variable",
+    emoji: "🏖️",
+  },
+  {
+    id: 55,
+    name: "FRAC Grand Large — Art Contemporain",
+    location: "Dunkerque",
+    country: "France",
+    region: "Nord",
+    distance: 65,
+    lat: 51.03,
+    lng: 2.37,
+    category: "culture",
+    tags: ["art contemporain", "design", "architecture", "insolite"],
+    ambiance: ["culturel", "insolite"],
+    who: ["solo", "couple", "amis"],
+    budget: "gratuit",
+    duration: "1h30",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Une ancienne halle d'industrie navale de Dunkerque transformée en musée d'art et de design contemporain. 1700 œuvres des années 60 à nos jours dans un espace industriel grandiose — architecture et art se confondent.",
+    why: "Art dans une halle industrielle monumentale, entrée libre",
+    rating: 4.3,
+    price: "Gratuit",
+    emoji: "🎨",
+  },
+  {
+    id: 56,
+    name: "Vallée de la Canche & Sept Vallées",
+    location: "Montreuil-sur-Mer",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 80,
+    lat: 50.46,
+    lng: 1.77,
+    category: "nature",
+    tags: ["vallée", "randonnée", "nature", "calme", "village"],
+    ambiance: ["nature", "calme", "romantique"],
+    who: ["couple", "famille", "solo"],
+    budget: "gratuit",
+    duration: "journée",
+    hidden: true,
+    season: ["printemps", "été", "automne"],
+    description:
+      "Sept vallées verdoyantes creusées par des rivières tranquilles, parsemées de fermes, de moulins et de villages fleuris oubliés du tourisme. La ville médiévale de Montreuil-sur-Mer surplombe l'ensemble comme un décor de roman.",
+    why: "Campagne authentique oubliée, Montreuil médiéval",
+    rating: 4.4,
+    price: "Gratuit",
+    emoji: "🌄",
+  },
+  {
+    id: 57,
+    name: "Le Dragon de Calais",
+    location: "Calais",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 100,
+    lat: 50.96,
+    lng: 1.85,
+    category: "culture",
+    tags: ["dragon mécanique", "insolite", "art", "spectacle"],
+    ambiance: ["famille", "insolite", "festif"],
+    who: ["famille", "amis"],
+    budget: "moyen",
+    duration: "1h",
+    hidden: false,
+    season: ["printemps", "été", "automne"],
+    description:
+      "Un dragon mécanique de 25m de haut et 12m de long, composé d'acier et de bois sculpté, qui se promène sur le front de mer. Il cligne des yeux, agite ses oreilles et crache de l'eau — une machine à remonter dans les contes.",
+    why: "Dragon mécanique géant unique au monde",
+    rating: 4.5,
+    price: "11-13€",
+    emoji: "🐲",
+  },
+  {
+    id: 58,
+    name: "Forêt de Crécy",
+    location: "Crécy-en-Ponthieu",
+    country: "France",
+    region: "Somme",
+    distance: 115,
+    lat: 50.26,
+    lng: 1.89,
+    category: "nature",
+    tags: ["forêt", "calme", "randonnée", "histoire"],
+    ambiance: ["nature", "calme"],
+    who: ["solo", "couple", "famille"],
+    budget: "gratuit",
+    duration: "2h-4h",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Une forêt de 4300 hectares, lieu de la bataille de Crécy (1346), quasi-inconnue des touristes. Ses sentiers de randonnée entre chênes centenaires offrent un silence total et une immersion dans une nature et une histoire oubliées.",
+    why: "Forêt médiévale, lieu de la bataille de Crécy, silence total",
+    rating: 4.2,
+    price: "Gratuit",
+    emoji: "🌲",
+  },
+  {
+    id: 59,
+    name: "Côte d'Albâtre — Étretat",
+    location: "Étretat",
+    country: "France",
+    region: "Normandie",
+    distance: 200,
+    lat: 49.71,
+    lng: 0.2,
+    category: "nature",
+    tags: ["falaises", "arche", "mer", "Monet", "randonnée"],
+    ambiance: ["romantique", "nature", "aventure"],
+    who: ["couple", "famille", "amis"],
+    budget: "gratuit",
+    duration: "journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Les falaises d'Étretat — l'Aiguille, la Manneporte, la Porte d'Aval — immortalisées par Monet et Courbet. Des arches calcaires taillées par l'océan Norman, une randonnée spectaculaire sur les hauteurs, une beauté brute et universelle.",
+    why: "Falaises les plus célèbres de France, randonnée côtière",
+    rating: 4.9,
+    price: "Gratuit",
+    emoji: "🏞️",
+  },
+  {
+    id: 60,
+    name: "Reims — Cathédrale & Champagne",
+    location: "Reims",
+    country: "France",
+    region: "Marne",
+    distance: 250,
+    lat: 49.26,
+    lng: 4.03,
+    category: "gastronomie",
+    tags: ["champagne", "UNESCO", "caves", "biscuit rose"],
+    ambiance: ["festif", "culturel", "romantique"],
+    who: ["couple", "amis", "famille"],
+    budget: "confort",
+    duration: "journée-weekend",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La cathédrale du sacre des rois de France, ses vitraux de Chagall, et la capitale mondiale du champagne avec ses caves creusées dans la craie à 30m de profondeur. Une expérience culturelle et gustative absolument unique.",
+    why: "UNESCO + caves de champagne, expérience unique",
+    rating: 4.8,
+    price: "Variable",
+    emoji: "🥂",
+  },
+  // ── PAYS-BAS (dans les 300km) ─────────────────
+  {
+    id: 61,
+    name: "Keukenhof — Jardin des Tulipes",
+    location: "Lisse",
+    country: "Pays-Bas",
+    region: "Hollande-Méridionale",
+    distance: 255,
+    lat: 52.27,
+    lng: 4.54,
+    category: "nature",
+    tags: ["tulipes", "printemps", "jardins", "Pays-Bas"],
+    ambiance: ["famille", "romantique", "nature"],
+    who: ["famille", "couple", "amis"],
+    budget: "confort",
+    duration: "3h-journée",
+    hidden: false,
+    season: ["printemps"],
+    description:
+      "Le plus grand jardin floral du monde avec 7 millions de bulbes en fleur sur 32 hectares de mid-mars à mi-mai. Des moulins à vent, des canaux et des océans de tulipes colorées — le cliché néerlandais dans sa version la plus sublime.",
+    why: "7 millions de tulipes, jardin floral le plus grand du monde",
+    rating: 4.8,
+    price: "22-26€",
+    emoji: "🌷",
+  },
+  {
+    id: 62,
+    name: "Middelburg — Capitale Zélandaise Secrète",
+    location: "Middelburg",
+    country: "Pays-Bas",
+    region: "Zélande",
+    distance: 180,
+    lat: 51.5,
+    lng: 3.62,
+    category: "culture",
+    tags: ["médiéval", "abbaye", "canaux", "insolite"],
+    ambiance: ["calme", "culturel", "romantique"],
+    who: ["couple", "solo", "amis"],
+    budget: "petit",
+    duration: "journée",
+    hidden: true,
+    season: ["all"],
+    description:
+      "La capitale de Zélande, médiévale et quasi-inconnue des touristes français. Son abbaye du XIIe siècle reconvertie en hôtel de ville, ses canaux intimistes, ses façades à pignons — une Bruges sans les foules à 2h de route.",
+    why: "Bruges sans les touristes, patrimoine médiéval intact",
+    rating: 4.4,
+    price: "Gratuit",
+    emoji: "⚓",
+  },
+  {
+    id: 63,
+    name: "Rotterdam — Architecture Futuriste",
+    location: "Rotterdam",
+    country: "Pays-Bas",
+    region: "Hollande-Méridionale",
+    distance: 210,
+    lat: 51.92,
+    lng: 4.48,
+    category: "culture",
+    tags: ["architecture", "moderne", "port", "street art"],
+    ambiance: ["culturel", "aventure", "festif"],
+    who: ["amis", "couple", "solo"],
+    budget: "moyen",
+    duration: "journée-weekend",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Entièrement rebâtie après 1945, Rotterdam est la capitale mondiale de l'architecture contemporaine. Maisons cubiques, Markthal, pont Erasme, plus grand port d'Europe — une ville spectaculaire, radicalement différente d'Amsterdam.",
+    why: "Capitale de l'architecture moderne, contraste total avec Amsterdam",
+    rating: 4.6,
+    price: "Variable",
+    emoji: "🏗️",
+  },
+  {
+    id: 64,
+    name: "Forêt de Comines-Warneton",
+    location: "Comines",
+    country: "France",
+    region: "Nord",
+    distance: 18,
+    lat: 50.76,
+    lng: 2.99,
+    category: "nature",
+    tags: ["forêt", "calme", "vélo", "proche"],
+    ambiance: ["calme", "nature"],
+    who: ["solo", "famille", "couple"],
+    budget: "gratuit",
+    duration: "1h-3h",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Une forêt transfrontalière franco-belge méconnue à 20 minutes de Lille, traversée par la Lys. Sentiers de randonnée et pistes cyclables dans une nature apaisante, sans aucune foule — la bouffée d'air des Lillois qui savent.",
+    why: "Forêt secrète à 20min de Lille, calme total",
+    rating: 4.1,
+    price: "Gratuit",
+    emoji: "🌿",
+  },
+  {
+    id: 65,
+    name: "Berck-sur-Mer & Plages Sauvages",
+    location: "Berck",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 80,
+    lat: 50.4,
+    lng: 1.56,
+    category: "nature",
+    tags: ["cerfs-volants", "plage", "sable", "festival"],
+    ambiance: ["famille", "festif", "nature"],
+    who: ["famille", "amis", "couple"],
+    budget: "gratuit",
+    duration: "journée",
+    hidden: false,
+    season: ["printemps", "été"],
+    description:
+      "15km de plage parmi les plus belles de France, réputée pour son festival international de cerfs-volants (avril). Le souffle permanent du vent, les chars à voile sur la plage, l'horizon infini — une station balnéaire populaire et sincère.",
+    why: "15km de plage, festival de cerfs-volants mondialement connu",
+    rating: 4.3,
+    price: "Gratuit",
+    emoji: "🪁",
+  },
+  {
+    id: 66,
+    name: "Vieux-Lille — Quartier Flamand",
+    location: "Lille",
+    country: "France",
+    region: "Nord",
+    distance: 0,
+    lat: 50.64,
+    lng: 3.06,
+    category: "gastronomie",
+    tags: ["estaminets", "patrimoine", "pavés", "bière", "shopping"],
+    ambiance: ["festif", "romantique", "culturel"],
+    who: ["amis", "couple", "solo"],
+    budget: "moyen",
+    duration: "demi-journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Le quartier historique flamand de Lille avec ses façades à pignons, ses estaminets (brasseries traditionnelles), la Vieille Bourse et les ruelles pavées. Une capitale du Nord assumée, chaleureuse et gastronomique.",
+    why: "Cœur flamand de Lille, estaminets authentiques",
+    rating: 4.7,
+    price: "Variable",
+    emoji: "🏘️",
+  },
+  {
+    id: 67,
+    name: "Citadelle de Lille & Bois de Boulogne",
+    location: "Lille",
+    country: "France",
+    region: "Nord",
+    distance: 0,
+    lat: 50.64,
+    lng: 3.04,
+    category: "nature",
+    tags: ["citadelle", "Vauban", "parc", "UNESCO", "promenade"],
+    ambiance: ["calme", "nature"],
+    who: ["famille", "couple", "solo"],
+    budget: "gratuit",
+    duration: "1h-3h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La plus belle citadelle de Vauban de France, inscrite au patrimoine mondial UNESCO, entourée d'un parc de 60 hectares où Lillois courent, pique-niquent et profitent du zoo gratuit. Un poumon vert extraordinaire.",
+    why: "Citadelle Vauban UNESCO + zoo gratuit + parc immense",
+    rating: 4.5,
+    price: "Gratuit",
+    emoji: "🏰",
+  },
+  {
+    id: 68,
+    name: "Palais des Beaux-Arts de Lille",
+    location: "Lille",
+    country: "France",
+    region: "Nord",
+    distance: 0,
+    lat: 50.63,
+    lng: 3.07,
+    category: "culture",
+    tags: ["musée", "peintures", "Rubens", "gratuit le dimanche"],
+    ambiance: ["culturel", "calme"],
+    who: ["couple", "solo", "famille"],
+    budget: "moyen",
+    duration: "2h-4h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Le deuxième plus grand musée des beaux-arts de France après le Louvre. Rubens, Goya, Van Dyck, Delacroix... et en sous-sol, une collection unique de plans-reliefs de villes fortifiées du XVIIe siècle grandeur nature.",
+    why: "2e musée de France, plans-reliefs uniques au monde",
+    rating: 4.6,
+    price: "7-10€ (gratuit 1er dimanche)",
+    emoji: "🖼️",
+  },
+  {
+    id: 69,
+    name: "Dunkerque & Plage des Alliés",
+    location: "Dunkerque",
+    country: "France",
+    region: "Nord",
+    distance: 65,
+    lat: 51.04,
+    lng: 2.38,
+    category: "culture",
+    tags: ["WWII", "Dunkerque (film)", "plage", "carnaval"],
+    ambiance: ["culturel", "festif"],
+    who: ["famille", "amis"],
+    budget: "petit",
+    duration: "journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "La plage de l'Opération Dynamo immortalisée par Christopher Nolan, les villas flamandes en bord de mer, le carnaval le plus fou de France (géants, confettis, harengs) et le MÉMORIAL du Dunkerque — une ville qui porte l'histoire légèrement.",
+    why: "Plage de l'évacuation historique, carnaval exceptionnel",
+    rating: 4.2,
+    price: "Variable",
+    emoji: "🎭",
+  },
+  {
+    id: 70,
+    name: "Volcane — Centre des Sciences d'Épernay",
+    location: "Épernay",
+    country: "France",
+    region: "Marne",
+    distance: 250,
+    lat: 49.04,
+    lng: 3.96,
+    category: "gastronomie",
+    tags: ["champagne", "Avenue de Champagne", "caves", "luxe"],
+    ambiance: ["festif", "culturel", "romantique"],
+    who: ["couple", "amis"],
+    budget: "moyen",
+    duration: "journée",
+    hidden: false,
+    season: ["all"],
+    description:
+      "L'Avenue de Champagne, les grandes Maisons (Moët, Mercier, Pol Roger) et leurs caves aux millions de bouteilles, la dégustation de champagne dans les crayères à 10°C — l'expérience pétillante par excellence à 2h de Lille.",
+    why: "Capitale mondiale du champagne, visites de caves uniques",
+    rating: 4.6,
+    price: "15-30€",
+    emoji: "🍾",
+  },
+  {
+    id: 71,
+    name: "Étang du Vignoble & Forêt de Raismes",
+    location: "Raismes",
+    country: "France",
+    region: "Nord",
+    distance: 45,
+    lat: 50.39,
+    lng: 3.47,
+    category: "nature",
+    tags: ["forêt", "étang", "baignade", "vélo", "calme"],
+    ambiance: ["nature", "calme", "famille"],
+    who: ["famille", "couple", "solo"],
+    budget: "gratuit",
+    duration: "2h-journée",
+    hidden: true,
+    season: ["été", "automne"],
+    description:
+      "Une forêt dense de 5.000 hectares avec ses étangs de baignade surveillée, ses circuits VTT et ses sentiers équestres à 40 minutes de Lille. Le site Natura 2000 du Parc naturel du Hainaut, quasi-inconnu des Lillois.",
+    why: "Grande forêt + baignade en plein air, totalement méconnu",
+    rating: 4.2,
+    price: "Gratuit",
+    emoji: "🏊",
+  },
+  {
+    id: 72,
+    name: "Musée Matisse — Le Cateau-Cambrésis",
+    location: "Le Cateau-Cambrésis",
+    country: "France",
+    region: "Nord",
+    distance: 70,
+    lat: 50.1,
+    lng: 3.55,
+    category: "culture",
+    tags: ["Matisse", "musée", "peinture", "birthplace"],
+    ambiance: ["culturel", "calme"],
+    who: ["couple", "solo"],
+    budget: "petit",
+    duration: "2h",
+    hidden: true,
+    season: ["all"],
+    description:
+      "La ville natale de Matisse abrite le troisième musée Matisse au monde dans un palais baroque. Gravures, dessins préparatoires, sculptures — des œuvres inédites dans un écrin provincial surprenant.",
+    why: "3e musée Matisse au monde dans sa ville natale méconnue",
+    rating: 4.3,
+    price: "6-8€",
+    emoji: "🎨",
+  },
+  {
+    id: 73,
+    name: "Domaine du Marquenterre",
+    location: "Saint-Quentin-en-Tourmont",
+    country: "France",
+    region: "Somme",
+    distance: 105,
+    lat: 50.29,
+    lng: 1.59,
+    category: "nature",
+    tags: ["oiseaux", "nature", "observation", "biodiversité"],
+    ambiance: ["nature", "calme", "famille"],
+    who: ["famille", "solo", "couple"],
+    budget: "moyen",
+    duration: "2h-4h",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Le meilleur observatoire ornithologique de France avec 300 espèces d'oiseaux dont des cigognes, hérons, sternes et spatules. Des cabanes d'affût permettent d'observer à quelques mètres des colonies nicheuses — une magie silencieuse.",
+    why: "Meilleur parc ornithologique de France, observation unique",
+    rating: 4.6,
+    price: "9-12€",
+    emoji: "🦅",
+  },
+  {
+    id: 74,
+    name: "Dunes de Flandre & Bray-Dunes",
+    location: "Bray-Dunes",
+    country: "France",
+    region: "Nord",
+    distance: 70,
+    lat: 51.07,
+    lng: 2.54,
+    category: "nature",
+    tags: ["dunes", "plage", "frontière", "sauvage"],
+    ambiance: ["nature", "famille", "aventure"],
+    who: ["famille", "couple", "amis"],
+    budget: "gratuit",
+    duration: "2h-journée",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Les dernières dunes françaises à la frontière belge, sauvages et peu fréquentées. Une balade entre dunes, bois de pins et mer du Nord, avec la plage la plus au nord de France — un bout du monde pour rien.",
+    why: "Plage la plus au nord de France, dunes sauvages préservées",
+    rating: 4.2,
+    price: "Gratuit",
+    emoji: "🏖️",
+  },
+  {
+    id: 75,
+    name: "Avesnois & Maroilles",
+    location: "Maroilles",
+    country: "France",
+    region: "Nord",
+    distance: 80,
+    lat: 50.13,
+    lng: 3.85,
+    category: "gastronomie",
+    tags: ["fromage", "bocage", "ferme", "nature", "randonnée"],
+    ambiance: ["nature", "calme", "gastronomie"],
+    who: ["couple", "famille", "solo"],
+    budget: "petit",
+    duration: "journée",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Le bocage Avesnois, parc naturel régional, abrite le village de Maroilles où l'on fabrique le célèbre fromage depuis le VIIe siècle. Prairies, haies, arbres têtards et calme absolu — une Normandie du Nord méconnue.",
+    why: "Bocage du Nord oublié, fromage artisanal à la source",
+    rating: 4.2,
+    price: "Gratuit (dégustation ~5€)",
+    emoji: "🧀",
+  },
+  {
+    id: 76,
+    name: "Mémorial de Vimy",
+    location: "Vimy",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 22,
+    lat: 50.38,
+    lng: 2.77,
+    category: "culture",
+    tags: ["Canada", "monument", "tranchées", "mémoire"],
+    ambiance: ["culturel", "calme"],
+    who: ["famille", "couple", "solo"],
+    budget: "gratuit",
+    duration: "1h30",
+    hidden: false,
+    season: ["all"],
+    description:
+      "Le monument canadien de la Première Guerre mondiale, deux pylônes blancs qui dominent la plaine de l'Artois, entouré de tranchées et de tunnels préservés. La crête de Vimy reste propriété du Canada — un sol étranger en France.",
+    why: "Sol canadien en France, tranchées de WWI intactes",
+    rating: 4.7,
+    price: "Gratuit",
+    emoji: "🍁",
+  },
+  {
+    id: 77,
+    name: "Bruges — Brasserie De Halve Maan",
+    location: "Bruges",
+    country: "Belgique",
+    region: "Flandre",
+    distance: 115,
+    lat: 51.2,
+    lng: 3.22,
+    category: "gastronomie",
+    tags: ["brasserie", "bière", "visite", "pipeline bière"],
+    ambiance: ["festif", "culturel"],
+    who: ["amis", "couple"],
+    budget: "moyen",
+    duration: "1h30",
+    hidden: true,
+    season: ["all"],
+    description:
+      "L'unique brasserie encore en activité dans le centre historique de Bruges depuis 1856. Et surtout : elle a construit un pipeline souterrain de 3km pour acheminer la bière jusqu'à l'usine sans perturber la ville. Visite guidée fascinante.",
+    why: "Pipeline souterrain de bière unique au monde",
+    rating: 4.7,
+    price: "12-16€",
+    emoji: "🍺",
+  },
+  {
+    id: 78,
+    name: "Abbaye du Mont-Saint-Éloi",
+    location: "Mont-Saint-Éloi",
+    country: "France",
+    region: "Pas-de-Calais",
+    distance: 28,
+    lat: 50.37,
+    lng: 2.71,
+    category: "culture",
+    tags: ["ruines", "romantique", "secret", "panorama"],
+    ambiance: ["romantique", "insolite", "calme"],
+    who: ["couple", "solo"],
+    budget: "gratuit",
+    duration: "45min",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Les deux tours jumelles en ruines d'une abbaye du XVIIIe siècle, debout sur la colline au-dessus des plaines de l'Artois. Bombardées en 1914, elles n'ont jamais été reconstruites. Un vestige romantique et secret à 30min de Lille.",
+    why: "Ruines romantiques secrètes, panorama sur les plaines",
+    rating: 4.2,
+    price: "Gratuit",
+    emoji: "🏚️",
+  },
+  {
+    id: 79,
+    name: "Parc Astérix",
+    location: "Plailly",
+    country: "France",
+    region: "Oise",
+    distance: 190,
+    lat: 49.13,
+    lng: 2.57,
+    category: "nature",
+    tags: ["parc d'attractions", "famille", "sensations", "Astérix"],
+    ambiance: ["aventure", "famille", "festif"],
+    who: ["famille", "amis"],
+    budget: "confort",
+    duration: "journée",
+    hidden: false,
+    season: ["printemps", "été", "automne"],
+    description:
+      "Le parc d'attractions à thème gaulois qui allie humour, culture française et sensations fortes. Les montagnes russes Tonnerre de Zeus, OzIris et Goudurix, les spectacles aquatiques — une immersion joyeuse dans la Gaule romaine.",
+    why: "Meilleur parc d'attractions du Nord de la France",
+    rating: 4.5,
+    price: "45-55€",
+    emoji: "⚡",
+  },
+  {
+    id: 80,
+    name: "Colline de Cassel la Nuit",
+    location: "Cassel",
+    country: "France",
+    region: "Nord",
+    distance: 50,
+    lat: 50.8,
+    lng: 2.49,
+    category: "nature",
+    tags: ["panorama nocturne", "lumières", "calme", "insolite"],
+    ambiance: ["romantique", "insolite"],
+    who: ["couple", "solo"],
+    budget: "gratuit",
+    duration: "1h",
+    hidden: true,
+    season: ["all"],
+    description:
+      "Depuis le sommet de Cassel par nuit claire, les lumières de Dunkerque, Lille, les éoliennes offshore et parfois l'Angleterre se dessinent à l'horizon. Un spectacle lumineux gratuit et méconnu, réservé aux noctambules curieux.",
+    why: "Vue nocturne panoramique spectaculaire, 0€",
+    rating: 4.4,
+    price: "Gratuit",
+    emoji: "🌃",
+  },
+];
+
+
+const PLACE_META = {
+  1:  { q:"piscine roubaix art deco museum", web:"https://www.roubaix-lapiscine.com", indoor:true },
+  2:  { q:"villa cavrois modern architecture white", web:"https://www.villa-cavrois.fr", indoor:true },
+  3:  { q:"coal mine museum heritage underground", web:"https://www.chm-lewarde.com", indoor:false },
+  4:  { q:"cassel village moulin panorama plaine flandre", web:"https://www.cassel-tourisme.fr", indoor:false },
+  5:  { q:"marais bateau canal nature bird", web:"https://www.tourisme-saintomer.com", indoor:false },
+  6:  { q:"bunker concrete world war secret forest", web:"https://www.leblockhaus.com", indoor:false },
+  7:  { q:"atlantic wall cannon military history", web:"https://www.batterie-todt.com", indoor:false },
+  8:  { q:"white chalk cliffs falaises manche france", web:"https://www.site-capblanc-nez.fr", indoor:false },
+  9:  { q:"cape lighthouse phare seal sea north", web:"https://www.pas-de-calais.com", indoor:false },
+  10: { q:"castle elizabethan theatre forest", web:"https://www.theatreelisabethain.fr", indoor:false },
+  11: { q:"beach dunes kite surf north sea vent", web:"https://www.wissant.fr", indoor:false },
+  12: { q:"bergues beffroi canal flandre flamand", web:"https://www.tourisme-bergues.fr", indoor:false },
+  13: { q:"coal terril mining panorama north france", web:"https://www.bassinminier-patrimoinemondial.org", indoor:false },
+  14: { q:"international garden flowers art nature", web:"https://www.parcmosaic.fr", indoor:false },
+  15: { q:"aquarium sea fish underwater sharks ocean", web:"https://www.nausicaa.fr", indoor:true },
+  16: { q:"touquet plage beach pine forest dunes seaside", web:"https://www.letouquet.com", indoor:false },
+  17: { q:"forest autumn oak trees nature silent path", web:"https://www.tourisme-flandreslys.fr", indoor:false },
+  18: { q:"arras grand place flandre architecture caves", web:"https://www.arras.fr", indoor:false },
+  19: { q:"memorial ring war monument names soldiers", web:"https://www.anneau-de-la-memoire.com", indoor:false },
+  20: { q:"underground cave medieval village secret", web:"https://www.les-grottes-de-naours.fr", indoor:true },
+  21: { q:"baie somme birds sunset marsh estuary", web:"https://www.baiedesomme.fr", indoor:false },
+  22: { q:"amiens cathedral gothic architecture interior", web:"https://www.cathedrale-amiens.fr", indoor:true },
+  23: { q:"hortillonnages amiens floating garden boat canal", web:"https://www.hortillonnages-amiens.fr", indoor:false },
+  24: { q:"soissons cathedral medieval church interior", web:"https://www.ville-soissons.fr", indoor:true },
+  25: { q:"castle medieval ruins historic france", web:null, indoor:false },
+  26: { q:"medieval fortified town ramparts hill village", web:null, indoor:false },
+  27: { q:"compiegne forest royal chateau nature", web:"https://www.domaine-compiegne.fr", indoor:false },
+  28: { q:"chateau chantilly lake reflection castle", web:"https://www.chateaudechantilly.fr", indoor:false },
+  29: { q:"laon medieval city hilltop cathedral ramparts", web:"https://www.tourisme-laon.fr", indoor:false },
+  30: { q:"hallerbos bluebells bluebell forest spring purple", web:"https://www.hallerbos.be", indoor:false },
+  31: { q:"bruges canal medieval belgium night reflection", web:"https://www.visitbruges.be", indoor:false },
+  32: { q:"ghent graslei medieval waterfront canal night", web:"https://www.visitgent.be", indoor:false },
+  33: { q:"transparent church art installation landscape", web:null, indoor:false },
+  34: { q:"antwerp medieval alley cobblestone historic", web:"https://www.visitantwerpen.be", indoor:false },
+  35: { q:"clock tower astronomical mechanism museum", web:"https://www.zimmertoren.be", indoor:true },
+  36: { q:"de panne dunes nature reserve sea coast", web:"https://www.depanne.be", indoor:false },
+  37: { q:"beguinage bruges white houses garden convent", web:"https://www.visitbruges.be", indoor:false },
+  38: { q:"ghent port craft beer authentic bar", web:"https://www.visitgent.be", indoor:true },
+  39: { q:"dinant meuse citadelle cliffs saxophones", web:"https://www.dinant-tourisme.com", indoor:false },
+  40: { q:"cave stalactites underground river karst", web:"https://www.grotte-de-han.be", indoor:true },
+  41: { q:"durbuy medieval village ardennes river", web:"https://www.durbuy.be", indoor:false },
+  42: { q:"waterfall belgium ardennes cascade nature", web:"https://www.coo-activites.be", indoor:false },
+  43: { q:"hidden waterfall forest moss rock nature", web:null, indoor:false },
+  44: { q:"orval abbey trappist beer medieval ruins", web:"https://www.orval.be", indoor:false },
+  45: { q:"bouillon castle medieval river meander", web:"https://www.bouillon-initiative.be", indoor:false },
+  46: { q:"hautes fagnes peat bog mist belgium", web:"https://www.hautes-fagnes.be", indoor:false },
+  47: { q:"beloeil castle belgium garden versailles", web:"https://www.chateaudebeloeil.com", indoor:false },
+  48: { q:"delta dam sea zeeland netherlands water", web:null, indoor:false },
+  49: { q:"mons grand place medieval belfry belgium", web:"https://www.visitmons.be", indoor:false },
+  50: { q:"chocolat shop belgium brussel handmade", web:null, indoor:true },
+  51: { q:"mons baroque architecture place belgium", web:"https://www.visitmons.be", indoor:false },
+  52: { q:"liege street market food belgium", web:"https://www.visitliege.be", indoor:false },
+  53: { q:"windmill tulip field netherlands landscape", web:null, indoor:false },
+  54: { q:"abbey ruins medieval monastery historic", web:null, indoor:true },
+  55: { q:"champagne vineyard grapes harvest france", web:null, indoor:false },
+  56: { q:"montreuil ramparts medieval village artois", web:"https://www.tourisme-7vallees.com", indoor:false },
+  57: { q:"dragon mechanical puppet giant steel show", web:"https://www.dragon-de-calais.fr", indoor:false },
+  58: { q:"forest path oak trees historic medieval", web:null, indoor:false },
+  59: { q:"etretat cliffs arch normandy sea sunset", web:"https://www.etretat.net", indoor:false },
+  60: { q:"reims cathedral champagne cellar cave", web:"https://www.reims-tourisme.fr", indoor:false },
+  61: { q:"keukenhof tulips holland spring flowers", web:"https://www.keukenhof.nl", indoor:false },
+  62: { q:"middelburg abbey medieval netherlands", web:"https://www.zeeland.com", indoor:false },
+  63: { q:"rotterdam modern architecture cube house", web:"https://www.rotterdam.info", indoor:false },
+  64: { q:"forest path bicycle green nature", web:null, indoor:false },
+  65: { q:"berck beach kite festival sand sea", web:"https://www.berck-sur-mer.fr", indoor:false },
+  66: { q:"lille vieux quartier flamand cobblestone", web:"https://www.lilletourisme.com", indoor:false },
+  67: { q:"dunkerque port north sea beach", web:"https://www.dunkerque-tourisme.fr", indoor:false },
+  68: { q:"beer bottle abbey medieval belgian trappist", web:null, indoor:true },
+  69: { q:"land art nature labyrinth field", web:null, indoor:false },
+  70: { q:"mine lamp gallery worker heritage museum", web:null, indoor:true },
+  71: { q:"lake swimming forest nature park summer", web:null, indoor:false },
+  72: { q:"matisse painting art museum gallery", web:"https://www.museematisse-lecateau.fr", indoor:true },
+  73: { q:"bird stork heron nature reserve wetland", web:"https://www.domainedumarquenterre.com", indoor:false },
+  74: { q:"dunes sand beach northern france wild", web:null, indoor:false },
+  75: { q:"bocage countryside cheese farm normandie", web:null, indoor:false },
+  76: { q:"vimy memorial canada monument war trenches", web:"https://www.veterans.gc.ca", indoor:false },
+  77: { q:"bruges brewery beer medieval historic", web:"https://www.halvemaan.be", indoor:true },
+  78: { q:"abbey ruins romantic hilltop artois france", web:null, indoor:false },
+  79: { q:"asterix theme park attraction fun", web:"https://www.parcasterix.fr", indoor:false },
+  80: { q:"village hill night lights panorama", web:"https://cassel-tourisme.fr", indoor:false },
+};
+
+function photoUrl(id) {
+  const m = PLACE_META[id];
+  if (!m) return null;
+  return 'https://source.unsplash.com/featured/800x450/?' + encodeURIComponent(m.q);
+}
+
+const CITIES = [
+  // Nord-Pas-de-Calais
+  { name: "Lille",                  lat: 50.629, lng: 3.057 },
+  { name: "Arras",                  lat: 50.291, lng: 2.778 },
+  { name: "Lens",                   lat: 50.431, lng: 2.836 },
+  { name: "Liévin",                 lat: 50.420, lng: 2.778 },
+  { name: "Douai",                  lat: 50.372, lng: 3.079 },
+  { name: "Valenciennes",           lat: 50.357, lng: 3.522 },
+  { name: "Dunkerque",              lat: 51.034, lng: 2.377 },
+  { name: "Calais",                 lat: 50.957, lng: 1.852 },
+  { name: "Boulogne-sur-Mer",       lat: 50.726, lng: 1.614 },
+  { name: "Béthune",                lat: 50.531, lng: 2.639 },
+  { name: "Saint-Omer",             lat: 50.748, lng: 2.251 },
+  { name: "Cambrai",                lat: 50.176, lng: 3.235 },
+  { name: "Maubeuge",               lat: 50.278, lng: 3.971 },
+  { name: "Roubaix",                lat: 50.694, lng: 3.174 },
+  { name: "Tourcoing",              lat: 50.724, lng: 3.161 },
+  { name: "Villeneuve-d'Ascq",      lat: 50.619, lng: 3.143 },
+  { name: "Avesnes-sur-Helpe",      lat: 50.127, lng: 3.934 },
+  { name: "Hazebrouck",             lat: 50.724, lng: 2.538 },
+  { name: "Gravelines",             lat: 50.987, lng: 2.127 },
+  { name: "Le Touquet",             lat: 50.521, lng: 1.586 },
+  { name: "Berck",                  lat: 50.404, lng: 1.566 },
+  // Somme / Picardie
+  { name: "Amiens",                 lat: 49.894, lng: 2.302 },
+  { name: "Abbeville",              lat: 50.106, lng: 1.836 },
+  { name: "Péronne",                lat: 49.932, lng: 2.934 },
+  // Oise / Aisne
+  { name: "Compiègne",              lat: 49.416, lng: 2.826 },
+  { name: "Laon",                   lat: 49.562, lng: 3.624 },
+  { name: "Soissons",               lat: 49.382, lng: 3.323 },
+  // Belgique Flandre
+  { name: "Bruxelles",              lat: 50.850, lng: 4.352 },
+  { name: "Gand",                   lat: 51.054, lng: 3.717 },
+  { name: "Bruges",                 lat: 51.209, lng: 3.224 },
+  { name: "Anvers",                 lat: 51.219, lng: 4.402 },
+  { name: "Courtrai",               lat: 50.827, lng: 3.264 },
+  { name: "Ypres",                  lat: 50.851, lng: 2.878 },
+  { name: "Ostende",                lat: 51.230, lng: 2.914 },
+  { name: "Roulers",                lat: 50.944, lng: 3.125 },
+  { name: "Tournai",                lat: 50.607, lng: 3.388 },
+  { name: "Mouscron",               lat: 50.745, lng: 3.206 },
+  { name: "Lierre",                 lat: 51.131, lng: 4.558 },
+  { name: "Hasselt",                lat: 50.930, lng: 5.338 },
+  { name: "Louvain",                lat: 50.879, lng: 4.700 },
+  { name: "Malines",                lat: 51.028, lng: 4.481 },
+  // Belgique Wallonie
+  { name: "Liège",                  lat: 50.632, lng: 5.569 },
+  { name: "Namur",                  lat: 50.465, lng: 4.869 },
+  { name: "Charleroi",              lat: 50.411, lng: 4.444 },
+  { name: "Mons",                   lat: 50.454, lng: 3.952 },
+  { name: "La Louvière",            lat: 50.479, lng: 4.189 },
+  { name: "Verviers",               lat: 50.591, lng: 5.861 },
+  { name: "Dinant",                 lat: 50.261, lng: 4.912 },
+  { name: "Arlon",                  lat: 49.685, lng: 5.819 },
+  // Pays-Bas
+  { name: "Middelburg",             lat: 51.498, lng: 3.612 },
+  { name: "Terneuzen",              lat: 51.336, lng: 3.836 },
+  { name: "Vlissingen",             lat: 51.443, lng: 3.576 },
+  { name: "Rotterdam",              lat: 51.922, lng: 4.479 },
+  { name: "La Haye",                lat: 52.070, lng: 4.300 },
+  { name: "Amsterdam",              lat: 52.370, lng: 4.895 },
+];
+
+
+function haversine(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+}
+
+
+/* ═══════════════════════════════════════
+   QUIZ QUESTIONS
+═══════════════════════════════════════ */
+const QUESTIONS = [
+  {
+    id: "who",
+    q: "Vous partez avec qui ?",
+    icon: "👥",
+    opts: [
+      { v:"solo",    l:"Seul(e)",      i:"🚶" },
+      { v:"couple",  l:"En couple",    i:"💑" },
+      { v:"famille", l:"En famille",   i:"👨‍👩‍👧" },
+      { v:"amis",    l:"Entre amis",   i:"🤝" },
+    ],
+  },
+  {
+    id: "type",
+    q: "Quel type d'expérience ?",
+    icon: "✨",
+    multi: true,
+    hint: "Plusieurs choix possibles",
+    opts: [
+      { v:"nature",      l:"Nature & plein air",  i:"🌿" },
+      { v:"culture",     l:"Culture & histoire",  i:"🏛️" },
+      { v:"gastronomie", l:"Gastronomie",          i:"🍽️" },
+    ],
+  },
+  {
+    id: "ambiance",
+    q: "Vous avez plutôt envie de…",
+    icon: "💭",
+    opts: [
+      { v:"calme",      l:"Vous ressourcer",    i:"😌" },
+      { v:"aventure",   l:"Bouger & explorer",  i:"🥾" },
+      { v:"romantique", l:"Vous évader à deux", i:"💕" },
+      { v:"festif",     l:"Faire la fête",      i:"🎉" },
+    ],
+  },
+  {
+    id: "distance",
+    q: "Jusqu'où souhaitez-vous aller ?",
+    icon: "🗺️",
+    cityPicker: true,
+    opts: [
+      { v:"proche",   l:"À deux pas",       sub:"< 50 km",      i:"🏡" },
+      { v:"regional", l:"Dans la région",    sub:"50 – 130 km",  i:"🚲" },
+      { v:"large",    l:"Grand tour",        sub:"130 – 220 km", i:"🚗" },
+      { v:"weekend",  l:"Week-end complet",  sub:"220 – 300 km", i:"🧳" },
+    ],
+  },
+  {
+    id: "venue",
+    q: "Plutôt en intérieur ou extérieur ?",
+    icon: "🌤️",
+    opts: [
+      { v:"interieur", l:"En intérieur",       i:"🏠" },
+      { v:"exterieur", l:"En plein air",        i:"☀️" },
+      { v:"both",      l:"Les deux, peu importe", i:"🌈" },
+    ],
+  },
+];
+
+const CATEGORY_COLORS = {
+  nature:      { dot:"#3d6b47", label:"Nature" },
+  culture:     { dot:"#6b52a0", label:"Culture" },
+  gastronomie: { dot:"#9e7033", label:"Gastronomie" },
+};
+
+const AMBIANCE_MAP = {
+  calme:      ["calme","nature","culturel"],
+  aventure:   ["aventure","famille","insolite"],
+  romantique: ["romantique","calme"],
+  festif:     ["festif","aventure"],
+};
+
+const distMap = { proche:[0,50], regional:[0,130], large:[0,220], weekend:[0,300] };
+
+/* Open-Meteo weather codes → emoji */
+const WMO = {0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",48:"🌫️",51:"🌦️",53:"🌦️",55:"🌧️",
+  61:"🌧️",63:"🌧️",65:"🌧️",71:"❄️",73:"❄️",75:"❄️",77:"❄️",80:"🌦️",81:"🌧️",
+  82:"⛈️",85:"❄️",86:"❄️",95:"⛈️",96:"⛈️",99:"⛈️"};
+
+
+/* ═══════════════════════════════════════
+   STYLES
+═══════════════════════════════════════ */
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Nunito:wght@300;400;500;600&display=swap');
+
+:root{
+  --cream:#fffad6;
+  --warm:#faf4c0;
+  --sand:#ede89e;
+  --text:#1a1512;
+  --text2:#5c4d3d;
+  --text3:#9c8a74;
+  --green:#3d6b47;
+  --gold:#9e7033;
+  --goldl:#c49040;
+  --border:rgba(26,21,18,0.12);
+  --shadow:rgba(26,21,18,0.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--cream);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 75% 55% at 5% 0%,rgba(184,140,60,0.09) 0%,transparent 55%),
+    radial-gradient(ellipse 55% 45% at 95% 100%,rgba(61,107,71,0.07) 0%,transparent 55%);
+}
+.app{position:relative;z-index:1;}
+
+/* ── NAV ── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  padding:0.9rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,250,214,0.9);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.15rem;font-weight:700;color:var(--text);
+  letter-spacing:0.01em;display:flex;align-items:center;gap:0.45rem;
+}
+.nav-logo em{font-style:italic;color:var(--gold);}
+.nav-right{display:flex;align-items:center;gap:1.2rem;}
+.nav-tag{font-size:0.63rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--text3);}
+.nav-fav-btn{
+  background:none;border:1.5px solid var(--sand);
+  color:var(--text2);padding:0.38rem 0.85rem;
+  font-family:'Nunito',sans-serif;font-size:0.72rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.04em;display:flex;align-items:center;gap:0.35rem;
+}
+.nav-fav-btn:hover{border-color:var(--gold);color:var(--gold);}
+.nav-fav-btn .fav-count{
+  background:var(--gold);color:white;
+  border-radius:50%;width:16px;height:16px;
+  font-size:0.6rem;display:flex;align-items:center;justify-content:center;
+}
+
+/* ── WEATHER WIDGET ── */
+.weather-pill{
+  display:flex;align-items:center;gap:0.4rem;
+  font-size:0.72rem;color:var(--text3);
+  border:1px solid var(--sand);padding:0.28rem 0.7rem;
+  background:rgba(255,255,255,0.5);
+}
+.weather-pill .w-temp{font-weight:600;color:var(--text2);}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:6rem 2rem 3rem;
+  animation:rise 0.85s cubic-bezier(0.16,1,0.3,1) both;
+}
+.hero-eyebrow{
+  font-size:0.68rem;letter-spacing:0.32em;text-transform:uppercase;
+  color:var(--green);font-weight:600;
+  display:flex;align-items:center;gap:0.8rem;margin-bottom:2.2rem;
+}
+.hero-eyebrow::before,.hero-eyebrow::after{
+  content:'';width:32px;height:1px;background:var(--green);display:block;
+}
+.hero h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3.6rem,9.5vw,8rem);
+  line-height:0.93;font-weight:700;letter-spacing:-0.025em;
+  color:var(--text);margin-bottom:0.12em;
+}
+.hero h1 em{font-style:italic;color:var(--gold);}
+.hero h1 sup{
+  font-size:0.3em;vertical-align:super;
+  color:var(--green);font-style:normal;font-weight:500;
+  letter-spacing:0.1em;font-family:'Nunito',sans-serif;
+}
+.hero-line{width:48px;height:1.5px;background:linear-gradient(90deg,var(--gold),transparent);margin:2rem auto;}
+.hero-sub{
+  font-size:clamp(0.95rem,1.8vw,1.1rem);font-weight:300;
+  color:var(--text2);max-width:480px;line-height:1.75;
+  margin:0 auto 2.5rem;
+}
+.hero-stats{display:flex;gap:2.8rem;justify-content:center;margin-bottom:2.2rem;}
+.stat-n{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.4rem;font-weight:700;color:var(--gold);line-height:1;
+}
+.stat-l{font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--text3);margin-top:0.2rem;}
+.btn-hero{
+  background:var(--text);color:var(--cream);border:none;
+  padding:1rem 2.8rem;
+  font-family:'Nunito',sans-serif;font-size:0.92rem;font-weight:600;
+  letter-spacing:0.04em;cursor:pointer;transition:all 0.22s;
+}
+.btn-hero:hover{background:var(--green);transform:translateY(-2px);box-shadow:0 14px 44px rgba(61,107,71,0.2);}
+.hero-note{margin-top:1.2rem;font-size:0.72rem;color:var(--text3);display:flex;align-items:center;gap:0.4rem;}
+.merveilles-credit{
+  margin-top:2.5rem;
+  font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--text3);opacity:0.75;
+}
+.merveilles-credit a{color:var(--gold);text-decoration:none;opacity:0.85;}
+.merveilles-credit a:hover{opacity:1;text-decoration:underline;}
+
+/* ── MAP ── */
+.map-section{
+  width:100%;max-width:960px;margin:2.5rem auto 0;
+  border:1.5px solid var(--sand);overflow:hidden;
+}
+.map-label{
+  font-size:0.63rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--text3);text-align:center;padding:0.55rem;
+  background:rgba(255,250,214,0.85);border-bottom:1px solid var(--sand);
+}
+.map-widget{height:320px;width:100%;}
+.map-widget-results{height:260px;width:100%;margin-bottom:2rem;}
+.leaflet-popup-content-wrapper{
+  border-radius:0 !important;
+  font-family:'Nunito',sans-serif;
+  font-size:0.8rem;
+}
+
+/* ── QUIZ ── */
+.quiz-wrap{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:5rem 2rem 3rem;
+  animation:rise 0.45s ease both;
+}
+.progress-wrap{width:100%;max-width:580px;margin-bottom:3.5rem;}
+.progress-labels{
+  display:flex;justify-content:space-between;
+  font-size:0.67rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:0.55rem;
+}
+.progress-track{height:1.5px;background:var(--sand);}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--green),var(--goldl));
+  transition:width 0.45s cubic-bezier(0.4,0,0.2,1);
+}
+.q-block{text-align:center;max-width:580px;width:100%;}
+.q-icon{font-size:2.6rem;margin-bottom:0.85rem;display:block;animation:pop 0.35s ease both;}
+.q-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.7rem,4.2vw,2.45rem);
+  font-weight:600;color:var(--text);
+  margin-bottom:0.4rem;line-height:1.2;
+}
+.q-hint{font-size:0.76rem;color:var(--text3);margin-bottom:1.8rem;font-style:italic;}
+.q-multi-hint{
+  font-size:0.7rem;color:var(--green);margin-bottom:1.5rem;font-weight:600;
+  letter-spacing:0.06em;
+}
+/* champ ville */
+.city-picker-wrap{margin-bottom:1.4rem;}
+.city-picker-label{
+  font-size:0.73rem;color:var(--text3);letter-spacing:0.08em;
+  text-transform:uppercase;margin-bottom:0.5rem;display:block;text-align:center;
+}
+.city-field{
+  display:flex;max-width:340px;margin:0 auto;
+  border:1.5px solid var(--sand);background:white;
+  transition:border-color 0.2s;
+}
+.city-field:focus-within{border-color:var(--green);}
+.city-prefix{
+  padding:0.72rem 0.85rem;font-size:0.9rem;
+  background:#f5f1d8;border-right:1.5px solid var(--sand);
+  display:flex;align-items:center;
+}
+.city-input{
+  flex:1;border:none;outline:none;
+  padding:0.72rem 0.85rem;
+  font-family:'Nunito',sans-serif;font-size:0.9rem;color:var(--text);
+  background:white;min-width:0;
+}
+.city-input::placeholder{color:var(--text3);}
+.city-feedback{font-size:0.69rem;text-align:center;margin-top:0.4rem;font-style:italic;}
+.city-feedback.ok{color:var(--green);}
+.city-feedback.warn{color:#c0712a;}
+.city-sep{
+  font-size:0.67rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--text3);text-align:center;
+  display:flex;align-items:center;gap:0.7rem;margin-bottom:1.3rem;margin-top:1.1rem;
+}
+.city-sep::before,.city-sep::after{content:'';flex:1;height:1px;background:var(--sand);}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;}
+.opt{
+  background:white;border:1.5px solid var(--border);
+  color:var(--text);padding:1.2rem 0.85rem;cursor:pointer;transition:all 0.18s;
+  display:flex;flex-direction:column;align-items:center;gap:0.35rem;
+  font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:500;line-height:1.3;
+}
+.opt:hover{border-color:var(--green);background:#f5fbf5;transform:translateY(-1px);box-shadow:0 4px 20px var(--shadow);}
+.opt.sel{background:#f0f8f1;border-color:var(--green);color:var(--green);}
+.opt-i{font-size:1.9rem;}
+.opt-sub{font-size:0.67rem;color:var(--text3);font-weight:400;}
+.opt.sel .opt-sub{color:var(--green);opacity:0.75;}
+.quiz-nav{margin-top:2rem;display:flex;gap:0.7rem;justify-content:center;}
+.btn-next{
+  background:var(--text);color:var(--cream);border:none;
+  padding:0.88rem 2.4rem;
+  font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;opacity:0;pointer-events:none;letter-spacing:0.03em;
+}
+.btn-next.show{opacity:1;pointer-events:all;}
+.btn-next:hover{background:var(--green);transform:translateY(-1px);}
+.btn-back{
+  background:transparent;border:1.5px solid var(--sand);
+  color:var(--text2);padding:0.88rem 1.5rem;
+  font-family:'Nunito',sans-serif;font-size:0.88rem;cursor:pointer;transition:all 0.2s;
+}
+.btn-back:hover{border-color:var(--text2);}
+
+/* loading */
+.loading{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1.2rem;
+}
+.spin{font-size:2.8rem;animation:rotate 2s linear infinite;display:block;}
+.loading-t{font-size:0.88rem;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;}
+.dots{display:flex;gap:0.5rem;}
+.dots span{
+  width:7px;height:7px;border-radius:50%;background:var(--sand);
+  animation:blink 1.4s ease infinite;
+}
+.dots span:nth-child(2){animation-delay:0.2s;}
+.dots span:nth-child(3){animation-delay:0.4s;}
+
+/* ── RESULTS ── */
+.results{padding:6rem 1.5rem 3rem;max-width:1200px;margin:0 auto;}
+.res-header{text-align:center;margin-bottom:2.5rem;}
+.res-tag{
+  font-size:0.63rem;letter-spacing:0.28em;text-transform:uppercase;
+  color:var(--green);display:flex;align-items:center;gap:0.65rem;margin-bottom:1rem;justify-content:center;
+}
+.res-tag span{width:24px;height:1px;background:var(--green);display:block;}
+.res-header h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--text);
+  margin-bottom:0.4rem;
+}
+.res-header h2 em{font-style:italic;color:var(--gold);}
+.res-count{font-size:0.82rem;color:var(--text3);}
+.filters{
+  display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1.8rem;
+}
+.filt{
+  background:white;border:1.5px solid var(--border);
+  color:var(--text2);padding:0.42rem 0.9rem;
+  font-family:'Nunito',sans-serif;font-size:0.72rem;font-weight:600;
+  cursor:pointer;transition:all 0.18s;letter-spacing:0.03em;
+}
+.filt:hover{border-color:var(--green);color:var(--green);}
+.filt.active{background:var(--green);border-color:var(--green);color:white;}
+.filt-sep{width:1px;height:28px;background:var(--sand);align-self:center;}
+
+/* ── GRID & CARDS ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.4rem;}
+.card{
+  background:white;border:1.5px solid var(--border);
+  transition:all 0.25s;animation:rise 0.4s ease both;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.card:hover{border-color:var(--green);box-shadow:0 6px 28px var(--shadow);transform:translateY(-3px);}
+
+/* Card photo */
+.card-photo{
+  width:100%;height:200px;object-fit:cover;
+  display:block;background:var(--warm);
+  cursor:pointer;
+}
+.card-photo-placeholder{
+  width:100%;height:200px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:3.5rem;
+  background:linear-gradient(135deg,var(--warm) 0%,var(--cream) 100%);
+}
+.card-body{padding:1.25rem 1.4rem 1.1rem;flex:1;display:flex;flex-direction:column;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.7rem;}
+.card-cat{display:flex;align-items:center;gap:0.38rem;font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;}
+.cat-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.card-hidden{
+  background:rgba(158,112,51,0.1);border:1px solid rgba(158,112,51,0.28);
+  color:var(--gold);font-size:0.58rem;letter-spacing:0.12em;
+  text-transform:uppercase;padding:0.18rem 0.55rem;font-weight:600;
+}
+.card-top-right{display:flex;gap:0.38rem;align-items:center;}
+.flag{font-size:1rem;}
+
+/* Fav button */
+.fav-btn{
+  background:none;border:none;cursor:pointer;
+  font-size:1.1rem;line-height:1;padding:0;
+  transition:transform 0.15s;
+  color:var(--text3);
+}
+.fav-btn:hover{transform:scale(1.25);}
+.fav-btn.active{color:#e84568;}
+
+.card-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.38rem;font-weight:700;
+  line-height:1.15;margin-bottom:0.28rem;color:var(--text);
+}
+.card-loc{font-size:0.76rem;color:var(--text3);margin-bottom:0.9rem;display:flex;align-items:center;gap:0.28rem;}
+.card-desc{font-size:0.855rem;color:var(--text2);line-height:1.65;margin-bottom:0.85rem;}
+.card-why{
+  font-size:0.76rem;color:var(--green);font-style:italic;
+  margin-bottom:1rem;display:flex;align-items:flex-start;gap:0.35rem;
+}
+.card-why::before{content:'✦';flex-shrink:0;margin-top:1px;font-style:normal;}
+.tags{display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:1rem;}
+.tag{background:var(--warm);border:1px solid var(--sand);padding:0.18rem 0.55rem;font-size:0.63rem;color:var(--text2);}
+.card-footer{
+  display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;
+  border-top:1px solid var(--border);padding-top:0.85rem;margin-top:auto;
+}
+.cf-item{font-size:0.72rem;color:var(--text3);display:flex;align-items:center;gap:0.22rem;}
+.card-links{margin-left:auto;display:flex;align-items:center;gap:0.75rem;}
+.card-gmaps,.card-web{
+  font-size:0.71rem;color:var(--green);font-weight:600;
+  text-decoration:none;display:flex;align-items:center;gap:0.22rem;
+  transition:opacity 0.15s;
+}
+.card-gmaps:hover,.card-web:hover{opacity:0.7;text-decoration:underline;}
+.card-web{color:var(--gold);}
+
+/* empty / reset / footer */
+.empty{text-align:center;padding:5rem 2rem;color:var(--text3);}
+.empty h3{font-family:'Cormorant Garamond',serif;font-size:1.9rem;margin-bottom:0.65rem;color:var(--text2);}
+.btn-reset{
+  display:block;margin:3rem auto 0;background:transparent;
+  border:1.5px solid var(--sand);color:var(--text2);
+  padding:0.82rem 2rem;
+  font-family:'Nunito',sans-serif;font-size:0.84rem;
+  cursor:pointer;transition:all 0.2s;
+}
+.btn-reset:hover{border-color:var(--text2);color:var(--text);}
+.res-footer{
+  text-align:center;margin-top:1.5rem;
+  font-size:0.65rem;color:var(--text3);letter-spacing:0.1em;
+}
+.res-footer a{color:var(--gold);text-decoration:none;}
+.res-footer a:hover{text-decoration:underline;}
+
+/* ── FAVORITES SCREEN ── */
+.fav-screen{padding:6rem 1.5rem 3rem;max-width:1200px;margin:0 auto;}
+.fav-header{text-align:center;margin-bottom:2.5rem;}
+.fav-header h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,5vw,3rem);font-weight:700;
+  margin-bottom:0.5rem;color:var(--text);
+}
+.fav-empty{
+  text-align:center;padding:5rem 2rem;color:var(--text3);
+  font-size:0.9rem;line-height:1.8;
+}
+.fav-empty .fav-big{font-size:3rem;display:block;margin-bottom:1rem;}
+
+/* ANIMS */
+@keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pop{from{transform:scale(0.55);}to{transform:scale(1);}}
+@keyframes rotate{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes blink{0%,80%,100%{transform:scale(0.7);opacity:0.35;}40%{transform:scale(1.1);opacity:1;}}
+
+@media(max-width:600px){
+  .opts{grid-template-columns:1fr;}
+  .grid{grid-template-columns:1fr;}
+  .hero-stats{gap:1.5rem;}
+  .filters{gap:0.35rem;}
+  .nav-tag{display:none;}
+  .hero h1{font-size:3.2rem;}
+  .map-widget{height:240px;}
+}
+`;
+
+
+/* ═══════════════════════════════════════
+   MAP COMPONENT (Leaflet)
+═══════════════════════════════════════ */
+function MapWidget({ places, className = "map-widget", zoom = 7 }) {
+  const divRef = useRef(null);
+  const mapRef = useRef(null);
+  const markersRef = useRef([]);
+
+  useEffect(() => {
+    if (!divRef.current || mapRef.current || typeof L === 'undefined') return;
+    const map = L.map(divRef.current, { zoomControl: true, scrollWheelZoom: false, attributionControl: true });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>',
+      maxZoom: 18,
+    }).addTo(map);
+    map.setView([50.5, 3.5], zoom);
+    mapRef.current = map;
+    return () => { map.remove(); mapRef.current = null; };
+  }, []);
+
+  useEffect(() => {
+    if (!mapRef.current) return;
+    markersRef.current.forEach(m => m.remove());
+    markersRef.current = [];
+    const colors = { nature:'#3d6b47', culture:'#6b52a0', gastronomie:'#9e7033' };
+    places.forEach(p => {
+      const col = colors[p.category] || '#1a1512';
+      const icon = L.divIcon({
+        className:'',
+        html: '<div style="width:11px;height:11px;border-radius:50%;background:' + col + ';border:2.5px solid white;box-shadow:0 1px 5px rgba(0,0,0,0.35)"></div>',
+        iconSize:[11,11], iconAnchor:[5,5],
+      });
+      const popup = '<b style="font-family:Georgia,serif;font-size:13px">' + p.emoji + ' ' + p.name + '</b><br><small style="color:#777">' + p.location + '</small>';
+      const marker = L.marker([p.lat, p.lng], { icon }).addTo(mapRef.current).bindPopup(popup);
+      markersRef.current.push(marker);
+    });
+    if (places.length > 0 && places.length < 30) {
+      const group = L.featureGroup(markersRef.current);
+      mapRef.current.fitBounds(group.getBounds().pad(0.2));
+    }
+  }, [places]);
+
+  return <div ref={divRef} className={className} />;
+}
+
+
+/* ═══════════════════════════════════════
+   APP COMPONENT
+═══════════════════════════════════════ */
+function App() {
+  const [screen, setScreen] = useState("hero");
+  const [qi, setQi] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [cityInput, setCityInput] = useState("");
+  const [filterCat, setFilterCat] = useState("all");
+  const [filterCountry, setFilterCountry] = useState("all");
+  const [sortBy, setSortBy] = useState("distance");
+  const [loading, setLoading] = useState(false);
+  const [weather, setWeather] = useState(null);
+  const [favorites, setFavorites] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('lat50_favs') || '[]'); }
+    catch { return []; }
+  });
+
+  const cur = QUESTIONS[qi];
+
+  /* ── Weather (Open-Meteo) ── */
+  useEffect(() => {
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=50.629&longitude=3.057&current_weather=true&wind_speed_unit=kmh')
+      .then(r => r.json())
+      .then(d => setWeather(d.current_weather))
+      .catch(() => {});
+  }, []);
+
+  /* ── City matching ── */
+  const normalize = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const matchCity = (input) => {
+    const q = normalize(input.trim());
+    if (!q) return CITIES[0];
+    return CITIES.find(c => normalize(c.name) === q) ||
+           CITIES.find(c => normalize(c.name).startsWith(q)) ||
+           null;
+  };
+  const userCity = matchCity(cityInput) || CITIES[0];
+  const cityTyped = cityInput.trim().length > 1;
+  const cityRecognized = cityTyped && !!matchCity(cityInput);
+  const cityUnknown = cityTyped && !matchCity(cityInput);
+
+  /* ── Pick answer (multi for type) ── */
+  const pick = (qid, v) => {
+    if (qid === 'type') {
+      setAnswers(p => {
+        const curr = Array.isArray(p.type) ? p.type : [];
+        const next = curr.includes(v) ? curr.filter(x => x !== v) : [...curr, v];
+        return { ...p, type: next };
+      });
+    } else {
+      setAnswers(p => ({ ...p, [qid]: v }));
+    }
+  };
+
+  /* ── Answer validity ── */
+  const curValid = cur?.id === 'type'
+    ? (Array.isArray(answers.type) && answers.type.length > 0)
+    : !!answers[cur?.id];
+
+  const goNext = () => {
+    if (qi < QUESTIONS.length - 1) {
+      setQi(q => q + 1);
+    } else {
+      setLoading(true);
+      setTimeout(() => {
+        setLoading(false);
+        setScreen("results");
+        setFilterCat("all");
+        setFilterCountry("all");
+      }, 1200);
+    }
+  };
+  const goBack = () => { if (qi === 0) setScreen("hero"); else setQi(q => q - 1); };
+  const reset = () => { setScreen("hero"); setQi(0); setAnswers({}); setCityInput(""); };
+
+  /* ── Favorites ── */
+  const toggleFav = (id) => {
+    setFavorites(prev => {
+      const next = prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id];
+      try { localStorage.setItem('lat50_favs', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
+
+  /* ── Places with distance ── */
+  const placesWithDist = useMemo(() =>
+    PLACES.map(p => ({ ...p, realDist: haversine(userCity.lat, userCity.lng, p.lat, p.lng) })),
+    [userCity]
+  );
+
+  /* ── Filter logic ── */
+  const filtered = useMemo(() => {
+    if (!answers.who) return [];
+    const [, dMax] = distMap[answers.distance] || [0, 300];
+    return placesWithDist.filter(p => {
+      if (p.realDist > dMax) return false;
+      if (answers.who && answers.who !== 'mixed' && !p.who.includes(answers.who)) return false;
+      if (Array.isArray(answers.type) && answers.type.length > 0) {
+        if (!answers.type.includes(p.category)) return false;
+      }
+      if (answers.ambiance) {
+        const valid = AMBIANCE_MAP[answers.ambiance] || [answers.ambiance];
+        if (!p.ambiance.some(a => valid.includes(a))) return false;
+      }
+      if (answers.venue && answers.venue !== 'both') {
+        const m = PLACE_META[p.id];
+        if (answers.venue === 'interieur' && m && m.indoor === false) return false;
+        if (answers.venue === 'exterieur' && m && m.indoor === true) return false;
+      }
+      if (filterCat !== 'all' && p.category !== filterCat) return false;
+      if (filterCountry !== 'all' && p.country !== filterCountry) return false;
+      return true;
+    }).sort((a,b) => {
+      if (sortBy === 'distance') return a.realDist - b.realDist;
+      if (sortBy === 'hidden') return (b.hidden?1:0) - (a.hidden?1:0);
+      return 0;
+    });
+  }, [answers, placesWithDist, filterCat, filterCountry, sortBy]);
+
+  /* ── Fav places list ── */
+  const favPlaces = useMemo(() =>
+    placesWithDist.filter(p => favorites.includes(p.id)),
+    [placesWithDist, favorites]
+  );
+
+  /* ── Card renderer ── */
+  const renderCard = (p, i) => {
+    const cc = CATEGORY_COLORS[p.category] || CATEGORY_COLORS.culture;
+    const meta = PLACE_META[p.id];
+    const isFav = favorites.includes(p.id);
+    const photoSrc = meta ? 'https://source.unsplash.com/featured/800x450/?' + encodeURIComponent(meta.q) : null;
+    return (
+      <div className="card" key={p.id} style={{ animationDelay: Math.min(i,12)*0.04 + 's' }}>
+        {photoSrc
+          ? <img
+              className="card-photo"
+              src={photoSrc}
+              alt={p.name}
+              loading="lazy"
+              onError={e => {
+                e.target.style.display='none';
+                e.target.nextSibling.style.display='flex';
+              }}
+            />
+          : null
+        }
+        <div className="card-photo-placeholder" style={{display: photoSrc ? 'none' : 'flex'}}>
+          {p.emoji}
+        </div>
+        <div className="card-body">
+          <div className="card-top">
+            <div className="card-cat" style={{color:cc.dot}}>
+              <span className="cat-dot" style={{background:cc.dot}}/>
+              {cc.label}
+            </div>
+            <div className="card-top-right">
+              {p.hidden && <span className="card-hidden">💎 Pépite</span>}
+              <span className="flag">
+                {p.country==='France'?'🇫🇷':p.country==='Belgique'?'🇧🇪':'🇳🇱'}
+              </span>
+              <button className={'fav-btn' + (isFav?' active':'')} onClick={()=>toggleFav(p.id)} title={isFav?'Retirer des favoris':'Ajouter aux favoris'}>
+                {isFav ? '❤️' : '🤍'}
+              </button>
+            </div>
+          </div>
+          <h3 className="card-name">{p.emoji} {p.name}</h3>
+          <p className="card-loc">📍 {p.location} — {p.realDist > 0 ? p.realDist + ' km de ' + userCity.name : userCity.name}</p>
+          <p className="card-desc">{p.description}</p>
+          <p className="card-why">{p.why}</p>
+          <div className="tags">
+            {p.tags.slice(0,4).map(t => <span className="tag" key={t}>{t}</span>)}
+          </div>
+          <div className="card-footer">
+            <span className="cf-item">💶 {p.price}</span>
+            <span className="cf-item">⏱ {p.duration}</span>
+            <div className="card-links">
+              {meta?.web && (
+                <a className="card-web" href={meta.web} target="_blank" rel="noopener noreferrer">Site officiel ↗</a>
+              )}
+              <a className="card-gmaps" href={'https://www.google.com/maps/search/' + encodeURIComponent(p.name + ' ' + p.location)} target="_blank" rel="noopener noreferrer">
+                Avis ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  /* ─── RENDER ─── */
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <div className="app">
+
+        {/* ── NAV ── */}
+        <nav className="nav">
+          <div className="nav-logo" style={{cursor:'pointer'}} onClick={reset}>✦ Latitude <em>50°N</em></div>
+          <div className="nav-right">
+            {weather && (
+              <div className="weather-pill">
+                <span>{WMO[weather.weathercode] || '🌡️'}</span>
+                <span className="w-temp">{Math.round(weather.temperature)}°C</span>
+                <span>Lille</span>
+              </div>
+            )}
+            <button className="nav-fav-btn" onClick={() => setScreen('favorites')}>
+              ❤️ Favoris
+              {favorites.length > 0 && <span className="fav-count">{favorites.length}</span>}
+            </button>
+          </div>
+        </nav>
+
+        {/* ── HERO ── */}
+        {screen === 'hero' && (
+          <div className="hero">
+            <div className="hero-eyebrow"><span/>Découverte locale<span/></div>
+            <h1>LATITUDE<br/><em>50</em><sup>°N</sup></h1>
+            <p className="hero-sub">
+              80+ lieux triés sur le volet — du Nord à la Belgique,
+              des pépites cachées aux incontournables, dans un rayon de 300km.
+            </p>
+            <div className="hero-line"/>
+            <div className="hero-stats">
+              <div className="stat"><div className="stat-n">80+</div><div className="stat-l">Lieux répertoriés</div></div>
+              <div className="stat"><div className="stat-n">300</div><div className="stat-l">km de rayon</div></div>
+              <div className="stat"><div className="stat-n">3</div><div className="stat-l">Pays couverts</div></div>
+            </div>
+            <button className="btn-hero" onClick={() => setScreen('quiz')}>
+              Trouver mon escapade →
+            </button>
+            <p className="hero-note">🧭 Distances calculées depuis votre ville de départ</p>
+            <p className="merveilles-credit">Un projet de <a href="https://merveillesdunord.com" target="_blank" rel="noopener noreferrer">Merveilles du Nord</a></p>
+            <div className="map-section">
+              <div className="map-label">🗺 Tous les lieux — cliquez sur un marqueur</div>
+              <MapWidget places={PLACES} className="map-widget" zoom={7} />
+            </div>
+          </div>
+        )}
+
+        {/* ── QUIZ ── */}
+        {screen === 'quiz' && !loading && (
+          <div className="quiz-wrap">
+            <div className="progress-wrap" style={{maxWidth:580,width:'100%'}}>
+              <div className="progress-labels">
+                <span>Question {qi+1} sur {QUESTIONS.length}</span>
+                <span>{Math.round(((qi+1)/QUESTIONS.length)*100)}%</span>
+              </div>
+              <div className="progress-track">
+                <div className="progress-fill" style={{width:((qi+1)/QUESTIONS.length*100)+'%'}}/>
+              </div>
+            </div>
+            <div className="q-block">
+              <span className="q-icon">{cur.icon}</span>
+              <h2 className="q-text">{cur.q}</h2>
+
+              {cur.multi && <p className="q-multi-hint">✦ Plusieurs choix possibles</p>}
+              {!cur.multi && !cur.cityPicker && <p className="q-hint">Choisissez ce qui vous parle le plus</p>}
+
+              {cur.cityPicker && (
+                <>
+                  <datalist id="cities-list">
+                    {CITIES.map(c => <option key={c.name} value={c.name}/>)}
+                  </datalist>
+                  <div className="city-picker-wrap">
+                    <span className="city-picker-label">📍 Votre ville de départ</span>
+                    <div className="city-field">
+                      <span className="city-prefix">🏠</span>
+                      <input
+                        className="city-input"
+                        type="text"
+                        list="cities-list"
+                        placeholder="Ex : Bruxelles, Arras, Gand…"
+                        value={cityInput}
+                        onChange={e => setCityInput(e.target.value)}
+                        autoComplete="off"
+                      />
+                    </div>
+                    {cityRecognized && <p className="city-feedback ok">✓ Distances calculées depuis {userCity.name}</p>}
+                    {cityUnknown && <p className="city-feedback warn">⚠ Non reconnue — distances depuis Lille</p>}
+                    {!cityTyped && <p className="city-feedback" style={{color:'var(--text3)'}}>Laissez vide pour Lille par défaut</p>}
+                  </div>
+                  <div className="city-sep">puis choisissez un rayon</div>
+                </>
+              )}
+
+              <div className="opts">
+                {cur.opts.map(o => {
+                  const isSelected = cur.id === 'type'
+                    ? (Array.isArray(answers.type) && answers.type.includes(o.v))
+                    : answers[cur.id] === o.v;
+                  return (
+                    <button
+                      key={o.v}
+                      className={'opt' + (isSelected ? ' sel' : '')}
+                      onClick={() => pick(cur.id, o.v)}
+                    >
+                      <span className="opt-i">{o.i}</span>
+                      <span>{o.l}</span>
+                      {o.sub && <span className="opt-sub">{o.sub}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="quiz-nav">
+                <button className="btn-back" onClick={goBack}>← Retour</button>
+                <button className={'btn-next' + (curValid?' show':'')} onClick={goNext}>
+                  {qi === QUESTIONS.length-1 ? 'Voir les lieux →' : 'Suivant →'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── LOADING ── */}
+        {loading && (
+          <div className="loading">
+            <span className="spin">🧭</span>
+            <p className="loading-t">Exploration en cours…</p>
+            <div className="dots"><span/><span/><span/></div>
+          </div>
+        )}
+
+        {/* ── RESULTS ── */}
+        {screen === 'results' && (
+          <div className="results">
+            <div className="res-header">
+              <div className="res-tag"><span/>Votre sélection personnalisée<span/></div>
+              <h2><em>{filtered.length}</em> lieu{filtered.length>1?'x':''} pour vous</h2>
+              <p className="res-count">Depuis {userCity.name} · Filtrez, explorez, partez.</p>
+            </div>
+
+            {/* Map résultats */}
+            <div style={{border:'1.5px solid var(--sand)',overflow:'hidden',marginBottom:'1.8rem'}}>
+              <div className="map-label">📍 {filtered.length} lieux sélectionnés sur la carte</div>
+              <MapWidget places={filtered} className="map-widget-results" zoom={7} />
+            </div>
+
+            {/* Filters */}
+            <div className="filters">
+              {[['all','Tous types'],['nature','🌿 Nature'],['culture','🏛️ Culture'],['gastronomie','🍽️ Gastro']].map(([c,l]) => (
+                <button key={c} className={'filt'+(filterCat===c?' active':'')} onClick={()=>setFilterCat(c)}>{l}</button>
+              ))}
+              <div className="filt-sep"/>
+              {[['all','🌍 Tous pays'],['France','🇫🇷 France'],['Belgique','🇧🇪 Belgique'],['Pays-Bas','🇳🇱 Pays-Bas']].map(([c,l]) => (
+                <button key={c} className={'filt'+(filterCountry===c?' active':'')} onClick={()=>setFilterCountry(c)}>{l}</button>
+              ))}
+              <div className="filt-sep"/>
+              {[['distance','📍 Les plus proches'],['hidden','💎 Pépites d'abord']].map(([v,l]) => (
+                <button key={v} className={'filt'+(sortBy===v?' active':'')} onClick={()=>setSortBy(v)}>{l}</button>
+              ))}
+            </div>
+
+            {filtered.length === 0 ? (
+              <div className="empty">
+                <h3>Aucun lieu trouvé</h3>
+                <p>Essayez d'élargir vos filtres ou de changer vos critères.</p>
+              </div>
+            ) : (
+              <div className="grid">{filtered.map((p,i) => renderCard(p,i))}</div>
+            )}
+
+            <button className="btn-reset" onClick={reset}>↺ Nouvelle recherche</button>
+            <p className="res-footer">Latitude 50°N · Un projet de <a href="https://merveillesdunord.com" target="_blank" rel="noopener noreferrer">Merveilles du Nord</a></p>
+          </div>
+        )}
+
+        {/* ── FAVORITES ── */}
+        {screen === 'favorites' && (
+          <div className="fav-screen">
+            <div className="fav-header">
+              <div className="res-tag"><span/>Mes lieux favoris<span/></div>
+              <h2>❤️ Favoris</h2>
+              <p className="res-count">{favPlaces.length} lieu{favPlaces.length>1?'x':''} sauvegardé{favPlaces.length>1?'s':''}</p>
+            </div>
+            {favPlaces.length === 0 ? (
+              <div className="fav-empty">
+                <span className="fav-big">🤍</span>
+                <p>Vous n'avez pas encore de favoris.<br/>Cliquez sur le cœur 🤍 sur une carte pour sauvegarder un lieu.</p>
+                <button className="btn-reset" style={{marginTop:'2rem'}} onClick={() => setScreen('hero')}>← Retour à l'accueil</button>
+              </div>
+            ) : (
+              <>
+                <div className="map-section" style={{marginBottom:'2rem',maxWidth:'100%'}}>
+                  <div className="map-label">📍 Vos {favPlaces.length} favoris sur la carte</div>
+                  <MapWidget places={favPlaces} className="map-widget-results" zoom={7} />
+                </div>
+                <div className="grid">{favPlaces.map((p,i) => renderCard(p,i))}</div>
+                <button className="btn-reset" onClick={() => setScreen(answers.who ? 'results' : 'hero')}>← Retour</button>
+              </>
+            )}
+          </div>
+        )}
+
+      </div>
+    </>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+  </script>
+</body>
+</html>
